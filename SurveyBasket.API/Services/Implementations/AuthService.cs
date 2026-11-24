@@ -120,7 +120,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
             _logger.LogInformation("Confirmation Code: {code}", code);
 
-            await SendConfirmationEmail(user, code);
+            BackgroundJob.Enqueue(() => SendConfirmationEmail(user, code));
 
             return Result.Success();
         }
@@ -181,7 +181,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         _logger.LogInformation("Confirmation Code: {code}", code);
 
-        await SendConfirmationEmail(user, code);
+        BackgroundJob.Enqueue(() => SendConfirmationEmail(user, code));
 
         return Result.Success();
     }
@@ -230,7 +230,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
         return refreshToken;
     }
 
-    private async Task SendConfirmationEmail(ApplicationUser user, string code)
+    public async Task SendConfirmationEmail(ApplicationUser user, string code)
     {
         var origin = _configuration["FrontendUrl"];
 

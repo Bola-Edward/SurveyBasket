@@ -1,5 +1,7 @@
 
-using Microsoft.Extensions.Caching.Hybrid;
+
+using HangfireBasicAuthenticationFilter;
+using SurveyBasket.API.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,9 +20,29 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+var hangfireSettings = app.Services.GetRequiredService<IOptions<HangfireSettings>>().Value;
+
 app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization =
+    [
+        new HangfireCustomBasicAuthenticationFilter
+        {
+            User = hangfireSettings.Username,
+            Pass = hangfireSettings.Password
+        }
+    ]
+});
+
+RecurringJob.AddOrUpdate<INotificationService>(
+    recurringJobId: "SendNewPollsNotification",
+    methodCall: service => service.SendNewPollsNotification(null),
+    cronExpression: Cron.Daily
+);
 
 app.UseCors();
 

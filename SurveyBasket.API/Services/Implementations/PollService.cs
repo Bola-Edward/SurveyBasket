@@ -3,10 +3,11 @@ using Microsoft.Extensions.Caching.Hybrid;
 
 namespace SurveyBasket.API.Services.Implementations;
 
-public class PollService(ApplicationDbContext context, HybridCache hybridCache) : IPollService
+public class PollService(ApplicationDbContext context, HybridCache hybridCache, INotificationService notificationService) : IPollService
 {
     private readonly ApplicationDbContext _context = context;
     private readonly HybridCache _hybridCache = hybridCache;
+    private readonly INotificationService _notificationService = notificationService;
 
     public async Task<IEnumerable<PollResponse>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -108,6 +109,11 @@ public class PollService(ApplicationDbContext context, HybridCache hybridCache) 
         await _context.SaveChangesAsync(cancellationToken);
 
         await _hybridCache.RemoveAsync($"polls:{id}:available-questions", cancellationToken);
+
+        if (poll.IsPublished && poll.StartsAt == DateOnly.FromDateTime(DateTime.UtcNow))
+        {
+            BackgroundJob.Enqueue(() => _notificationService.SendNewPollsNotification(poll.Id));
+        }
 
         return Result.Success();
     }

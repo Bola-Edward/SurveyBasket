@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.UI.Services;
+﻿using Hangfire;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Caching.Hybrid;
 using SurveyBasket.API.Settings;
 
@@ -31,12 +32,14 @@ public static class DependencyInjection
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IVoteService, VoteService>();
         services.AddScoped<IResultService, ResultService>();
+        services.AddScoped<INotificationService, NotificationService>();
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
 
         services.Configure<EmailSettings>(configuration.GetSection(nameof(EmailSettings)));
         services.AddScoped<IEmailService, EmailService>();
+        services.AddBackgroundJobsConfiguration(configuration);
 
         return services;
     }
@@ -130,6 +133,24 @@ public static class DependencyInjection
                 LocalCacheExpiration = TimeSpan.FromMinutes(5)
             };
         });
+
+        return services;
+    }
+
+
+    public static IServiceCollection AddBackgroundJobsConfiguration(this IServiceCollection services, IConfiguration configuration)
+    {
+        // Add Hangfire services.
+        services.AddHangfire(config => config
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UseSqlServerStorage(configuration.GetConnectionString("HangfireConnection")));
+
+        // Add the processing server as IHostedService
+        services.AddHangfireServer();
+
+        services.Configure<HangfireSettings>(configuration.GetSection("HangfireSettings"));
 
         return services;
     }
