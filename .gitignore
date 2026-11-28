@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # Logs
 Logs/
+
+# AI Context
+SurveyBasket-Context.md
