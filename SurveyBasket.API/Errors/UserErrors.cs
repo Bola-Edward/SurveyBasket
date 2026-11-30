@@ -16,4 +16,12 @@ public static class UserErrors
 
     public static readonly Error InvalidEmailConfirmationCode =
         new("User.InvalidEmailConfirmationCode", "Invalid or expired email confirmation code", StatusCodes.Status400BadRequest);
+    public static readonly Error InvalidCurrentPassword =
+        new("User.InvalidCurrentPassword", "Current password is incorrect", StatusCodes.Status400BadRequest);
+
+    public static readonly Error EmailNotConfirmed =
+        new("User.EmailNotConfirmed", "Email is not confirmed", StatusCodes.Status401Unauthorized);
+
+    public static readonly Error InvalidCode =
+        new("User.InvalidCode", "Invalid code", StatusCodes.Status401Unauthorized);
 }

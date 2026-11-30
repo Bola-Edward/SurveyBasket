@@ -1,5 +1,4 @@
-﻿
-using SurveyBasket.API.Abstractions;
+﻿using ResetPasswordRequest = SurveyBasket.API.Contracts.Authentication.Requests.ResetPasswordRequest;
 
 namespace SurveyBasket.API.Services.Interfaces;
 
@@ -11,5 +10,8 @@ public interface IAuthService
     Task<Result> ConfirmEmailAsync(ConfirmEmailRequest request);
     Task<Result> ResendConfirmationEmailAsync(Contracts.Authentication.Requests.ResendConfirmationEmailRequest request, CancellationToken cancellationToken = default);
     Task<Result> RevokeRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken = default);
+
+    Task<Result> SendResetPasswordCodeAsync(string email);
+    Task<Result> ResetPasswordAsync(ResetPasswordRequest request);
 
 }

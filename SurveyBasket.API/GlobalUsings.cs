@@ -37,3 +37,6 @@ global using SurveyBasket.API.Contracts.Answer.Requests;
 global using SurveyBasket.API.Extensions;
 global using Serilog;
 global using Hangfire;
+global using SurveyBasket.API.Contracts.Users.Responses;
+global using SurveyBasket.API.Contracts.Users.Requests;
+global using SurveyBasket.API.Abstractions.Consts;

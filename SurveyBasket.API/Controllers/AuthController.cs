@@ -67,17 +67,36 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
     }
 
     [HttpPost("resend-confirmation-email")]
-    [AllowAnonymous]
     public async Task<IActionResult> ResendConfirmationEmail(Contracts.Authentication.Requests.ResendConfirmationEmailRequest request, CancellationToken cancellationToken)
     {
         var result = await _authService.ResendConfirmationEmailAsync(request, cancellationToken);
 
         if (result.IsFailure)
-        {
             return result.ToProblem();
-        }
 
         return NoContent();
+    }
+
+    [HttpPost("forget-password")]
+    public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordRequest request)
+    {
+        var result = await _authService.SendResetPasswordCodeAsync(request.Email);
+
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        return Ok();
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] Contracts.Authentication.Requests.ResetPasswordRequest request)
+    {
+        var result = await _authService.ResetPasswordAsync(request);
+
+        if (result.IsFailure)
+            return result.ToProblem();
+
+        return Ok();
     }
 
 }

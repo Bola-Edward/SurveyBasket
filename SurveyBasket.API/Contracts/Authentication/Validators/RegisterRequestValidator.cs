@@ -1,4 +1,5 @@
-﻿namespace SurveyBasket.API.Contracts.Authentication.Validators;
+﻿
+namespace SurveyBasket.API.Contracts.Authentication.Validators;
 
 public class RegisterRequestValidator : AbstractValidator<Requests.RegisterRequest>
 {
@@ -15,6 +16,7 @@ public class RegisterRequestValidator : AbstractValidator<Requests.RegisterReque
             .EmailAddress();
 
         RuleFor(x => x.Password)
-            .NotEmpty();
+            .NotEmpty()
+            .Matches(RegexPatterns.Password);
     }
 }
