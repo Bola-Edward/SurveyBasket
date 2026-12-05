@@ -3,8 +3,7 @@ namespace SurveyBasket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
-//[Authorize(Roles = "Admin")]
+[Authorize(Roles = DefaultRoles.AdminRoleName)]
 public class ResultsController(IResultService resultService) : ControllerBase
 {
     private readonly IResultService _resultService = resultService;

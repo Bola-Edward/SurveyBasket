@@ -10,5 +10,6 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
 
         builder.Property(p => p.LastName)
             .HasMaxLength(100);
+
     }
 }

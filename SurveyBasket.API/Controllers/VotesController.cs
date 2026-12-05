@@ -5,7 +5,7 @@ namespace SurveyBasket.API.Controllers;
 
 [Route("api/polls/{pollId}/[controller]")]
 [ApiController]
-[Authorize]
+[Authorize(Roles = DefaultRoles.MemberRoleName)]
 public class VotesController(IQuestionService questionService, IVoteService voteService) : ControllerBase
 {
     private readonly IQuestionService _questionService = questionService;

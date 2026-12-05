@@ -1,6 +1,7 @@
 
 
 using HangfireBasicAuthenticationFilter;
+using SurveyBasket.API.Persistence.Seeding;
 using SurveyBasket.API.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,9 @@ builder.Services.AddServices(builder.Configuration);
 builder.Host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
 var app = builder.Build();
+
+await DatabaseSeeder.SeedAsync(app.Services, app.Configuration);
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

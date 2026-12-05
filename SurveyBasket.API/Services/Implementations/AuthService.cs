@@ -3,7 +3,7 @@ using SurveyBasket.API.Helpers;
 
 namespace SurveyBasket.API.Services.Implementations;
 
-public class AuthService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ILogger<AuthService> logger, IEmailService emailService, IConfiguration configuration, IJwtProvider jwtProvider) : IAuthService
+public class AuthService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ILogger<AuthService> logger, IEmailService emailService, IConfiguration configuration, IJwtProvider jwtProvider, IUserClaimsPrincipalFactory<ApplicationUser> claimsPrincipalFactory) : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
@@ -11,6 +11,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
     private readonly IEmailService _emailService = emailService;
     private readonly IConfiguration _configuration = configuration;
     private readonly IJwtProvider _jwtProvider = jwtProvider;
+    private readonly IUserClaimsPrincipalFactory<ApplicationUser> _userClaimsPrincipal = claimsPrincipalFactory;
 
     private readonly int _refreshTokenExpiry = 14;
 
@@ -28,8 +29,10 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         if (result.Succeeded)
         {
+            var (roles, permissions) = await GetRolesAndPermissionsAsync(user);
+
             // if the email and password correct Generate the JWT Token
-            var (token, expiresIn) = _jwtProvider.GenerateToken(user);
+            var (token, expiresIn) = _jwtProvider.GenerateToken(user, roles, permissions);
             var refreshToken = GenerateRefreshToken();
             var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpiry);
 
@@ -76,7 +79,9 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         userRefreshToken.RevokedOn = DateTime.UtcNow;
 
-        var (newToken, expiresIn) = _jwtProvider.GenerateToken(user);
+        var (roles, permissions) = await GetRolesAndPermissionsAsync(user);
+
+        var (newToken, expiresIn) = _jwtProvider.GenerateToken(user, roles, permissions);
 
 
         var newRefreshToken = GenerateRefreshToken();
@@ -100,6 +105,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
     }
 
+
     public async Task<Result> RegisterAsync(Contracts.Authentication.Requests.RegisterRequest request, CancellationToken cancellationToken = default)
     {
         var emailIsExist = await _userManager.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
@@ -115,6 +121,8 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         if (result.Succeeded)
         {
+            await _userManager.AddToRoleAsync(user, DefaultRoles.MemberRoleName);
+
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
@@ -127,6 +135,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         return Result.Failure(AuthErrors.InvalidUser);
     }
+
 
     public async Task<Result> ConfirmEmailAsync(ConfirmEmailRequest request)
     {
@@ -161,6 +170,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
         }
     }
 
+
     public async Task<Result> ResendConfirmationEmailAsync(Contracts.Authentication.Requests.ResendConfirmationEmailRequest request, CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
@@ -185,6 +195,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         return Result.Success();
     }
+
 
     public async Task<Result> RevokeRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken = default)
     {
@@ -224,6 +235,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
     }
 
+
     public async Task<Result> SendResetPasswordCodeAsync(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);
@@ -247,6 +259,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
 
         return Result.Success();
     }
+
 
     public async Task<Result> ResetPasswordAsync(Contracts.Authentication.Requests.ResetPasswordRequest request)
     {
@@ -313,5 +326,25 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
         );
 
         await _emailService.SendAsync(user.Email!, "✅ Survey Basket: Change Password", emailBody);
+    }
+
+
+    private async Task<(IEnumerable<string> Roles, IEnumerable<string> Permissions)> GetRolesAndPermissionsAsync(ApplicationUser user)
+    {
+        var principal = await _userClaimsPrincipal.CreateAsync(user);
+
+        var roles = principal.Claims
+            .Where(c => c.Type == ClaimTypes.Role)
+            .Select(c => c.Value)
+            .Distinct()
+            .ToList();
+
+        var permissions = principal.Claims
+            .Where(c => c.Type == DefaultPermissions.Type)
+            .Select(c => c.Value)
+            .Distinct()
+            .ToList();
+
+        return (roles, permissions);
     }
 }
