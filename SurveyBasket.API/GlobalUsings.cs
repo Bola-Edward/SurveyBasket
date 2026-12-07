@@ -40,3 +40,5 @@ global using Hangfire;
 global using SurveyBasket.API.Contracts.Users.Responses;
 global using SurveyBasket.API.Contracts.Users.Requests;
 global using SurveyBasket.API.Abstractions.Consts;
+global using SurveyBasket.API.Contracts.Roles.Requests;
+global using SurveyBasket.API.Contracts.Roles.Responses;
