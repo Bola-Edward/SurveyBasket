@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Caching.Hybrid;
+using SurveyBasket.API.Contracts.Common.Requests;
 using SurveyBasket.API.Contracts.Question.Responses;
 
 namespace SurveyBasket.API.Services.Implementations;
@@ -8,21 +9,38 @@ public class QuestionService(ApplicationDbContext context, HybridCache hybridCac
     private readonly ApplicationDbContext _context = context;
     private readonly HybridCache _hybridCache = hybridCache;
 
-    public async Task<Result<IEnumerable<QuestionResponse>>> GetAllAsync(int pollId, CancellationToken cancellationToken)
+    public async Task<Result<PaginatedList<QuestionResponse>>> GetAllAsync(int pollId, RequestFilters filters, CancellationToken cancellationToken)
     {
         var pollIsExist = await _context.polls.AnyAsync(p => p.Id == pollId, cancellationToken);
 
         if (!pollIsExist)
-            return Result<IEnumerable<QuestionResponse>>.Failure(QuestionErrors.PollNotFound);
+            return Result<PaginatedList<QuestionResponse>>.Failure(QuestionErrors.PollNotFound);
 
-        var questions = await _context.Questions.Where(q => q.PollId == pollId)
-                                          .Include(q => q.Answers)
-                                          .AsNoTracking()
-                                          .ToListAsync(cancellationToken);
+        // 2. Search
+        var searchValue = filters.SearchValue?.Trim();
 
-        var response = questions.Adapt<List<QuestionResponse>>();
+        var questionsQuery = _context.Questions
+            .Where(q => q.PollId == pollId && (string.IsNullOrEmpty(filters.SearchValue) || q.Content.Contains(filters.SearchValue)))
+            .AsNoTracking();
 
-        return Result<IEnumerable<QuestionResponse>>.Success(response);
+        // 3. Sorting
+        questionsQuery = filters.SortColumn?.ToLower() switch
+        {
+            "content" => filters.SortDirection?.ToUpper() == "DESC"
+                ? questionsQuery.OrderByDescending(q => q.Content).ThenBy(q => q.Id)
+                : questionsQuery.OrderBy(q => q.Content).ThenBy(q => q.Id),
+
+            "id" => filters.SortDirection?.ToUpper() == "DESC"
+                ? questionsQuery.OrderByDescending(q => q.Id)
+                : questionsQuery.OrderBy(q => q.Id),
+
+            _ => questionsQuery.OrderBy(q => q.Id)
+        };
+
+        // 4. Projection + Pagination
+        var response = await PaginatedList<QuestionResponse>.CreateAsync(questionsQuery.ProjectToType<QuestionResponse>(), filters.PageNumber, filters.PageSize, cancellationToken);
+
+        return Result<PaginatedList<QuestionResponse>>.Success(response);
     }
 
     public async Task<Result<IEnumerable<QuestionResponse>>> GetAvailableAsync(int pollId, CancellationToken cancellationToken = default)

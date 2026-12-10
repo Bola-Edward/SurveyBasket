@@ -1,4 +1,5 @@
 ﻿using SurveyBasket.API.Authentication.Filters;
+using SurveyBasket.API.Contracts.Common.Requests;
 
 namespace SurveyBasket.API.Controllers;
 
@@ -11,9 +12,9 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
     [HttpGet("")]
     [Authorize(Roles = $"{DefaultRoles.AdminRoleName},{DefaultRoles.MemberRoleName}")]
     [HasPermission(DefaultPermissions.QuestionsRead)]
-    public async Task<IActionResult> GetAll([FromRoute] int pollId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll([FromRoute] int pollId, [FromQuery] RequestFilters filters, CancellationToken cancellationToken)
     {
-        var result = await _questionService.GetAllAsync(pollId, cancellationToken);
+        var result = await _questionService.GetAllAsync(pollId, filters, cancellationToken);
 
         if (result.IsFailure)
             return result.ToProblem();
