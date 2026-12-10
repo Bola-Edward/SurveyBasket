@@ -119,27 +119,6 @@ namespace SurveyBasket.API.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 11,
-                            ClaimType = "Permission",
-                            ClaimValue = "polls:read-current",
-                            RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea41"
-                        },
-                        new
-                        {
-                            Id = 12,
-                            ClaimType = "Permission",
-                            ClaimValue = "votes:read",
-                            RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea41"
-                        },
-                        new
-                        {
-                            Id = 13,
-                            ClaimType = "Permission",
-                            ClaimValue = "votes:create",
-                            RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea41"
-                        },
-                        new
-                        {
                             Id = 14,
                             ClaimType = "Permission",
                             ClaimValue = "users:read",
@@ -179,6 +158,27 @@ namespace SurveyBasket.API.Persistence.Migrations
                             ClaimType = "Permission",
                             ClaimValue = "roles:update",
                             RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea40"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ClaimType = "Permission",
+                            ClaimValue = "polls:read-current",
+                            RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea41"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ClaimType = "Permission",
+                            ClaimValue = "votes:read",
+                            RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea41"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ClaimType = "Permission",
+                            ClaimValue = "votes:create",
+                            RoleId = "01a246cb-89b9-79fc-8d28-a6c587bfea41"
                         });
                 });
 
@@ -369,6 +369,9 @@ namespace SurveyBasket.API.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDisabled")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()

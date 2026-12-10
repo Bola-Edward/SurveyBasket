@@ -3,16 +3,23 @@ using SurveyBasket.API.Helpers;
 
 namespace SurveyBasket.API.Services.Implementations;
 
-public class AuthService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ILogger<AuthService> logger, IEmailService emailService, IConfiguration configuration, IJwtProvider jwtProvider, IUserClaimsPrincipalFactory<ApplicationUser> claimsPrincipalFactory) : IAuthService
+public class AuthService(UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager,
+    ILogger<AuthService> logger,
+    IJwtProvider jwtProvider,
+    IUserClaimsPrincipalFactory<ApplicationUser> claimsPrincipalFactory,
+    IConfiguration configuration,
+    IEmailService emailService,
+    IEmailConfirmationService emailConfirmationService) : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
     private readonly ILogger<AuthService> _logger = logger;
-    private readonly IEmailService _emailService = emailService;
-    private readonly IConfiguration _configuration = configuration;
     private readonly IJwtProvider _jwtProvider = jwtProvider;
     private readonly IUserClaimsPrincipalFactory<ApplicationUser> _userClaimsPrincipal = claimsPrincipalFactory;
-
+    private readonly IConfiguration _configuration = configuration;
+    private readonly IEmailService _emailService = emailService;
+    private readonly IEmailConfirmationService _emailConfirmationService = emailConfirmationService;
     private readonly int _refreshTokenExpiry = 14;
 
 
@@ -25,7 +32,12 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
             return Result<AuthResponse>.Failure(UserErrors.InvalidCredentials);
         }
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, password, false);
+        if (user.IsDisabled)
+        {
+            return Result<AuthResponse>.Failure(UserErrors.DisabledUser);
+        }
+
+        var result = await _signInManager.CheckPasswordSignInAsync(user, password, true);
 
         if (result.Succeeded)
         {
@@ -49,7 +61,13 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
             return Result<AuthResponse>.Success(response);
         }
 
-        return Result<AuthResponse>.Failure(result.IsNotAllowed ? AuthErrors.EmailNotConfirmed : UserErrors.InvalidCredentials);
+        if (result.IsNotAllowed)
+            return Result<AuthResponse>.Failure(AuthErrors.EmailNotConfirmed);
+
+        if (result.IsLockedOut)
+            return Result<AuthResponse>.Failure(UserErrors.LockedUser);
+
+        return Result<AuthResponse>.Failure(AuthErrors.InvalidCredentials);
     }
 
     public async Task<Result<AuthResponse>> GetRefreshTokensAsync(string token, string refreshToken, CancellationToken cancellationToken = default)
@@ -68,6 +86,16 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
         if (user is null)
         {
             return Result<AuthResponse>.Failure(AuthErrors.InvalidToken);
+        }
+
+        if (user.IsDisabled)
+        {
+            return Result<AuthResponse>.Failure(UserErrors.DisabledUser);
+        }
+
+        if (user.LockoutEnd > DateTime.UtcNow)
+        {
+            return Result<AuthResponse>.Failure(UserErrors.LockedUser);
         }
 
         var userRefreshToken = user.RefreshTokens.SingleOrDefault(x => x.Token == refreshToken && x.IsActive);
@@ -123,12 +151,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
         {
             await _userManager.AddToRoleAsync(user, DefaultRoles.MemberRoleName);
 
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-
-            _logger.LogInformation("Confirmation Code: {code}", code);
-
-            BackgroundJob.Enqueue(() => SendConfirmationEmail(user, code));
+            await _emailConfirmationService.SendConfirmationAsync(user, cancellationToken);
 
             return Result.Success();
         }
@@ -185,13 +208,7 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
             return Result.Failure(UserErrors.EmailAlreadyConfirmed);
         }
 
-        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-
-        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-
-        _logger.LogInformation("Confirmation Code: {code}", code);
-
-        BackgroundJob.Enqueue(() => SendConfirmationEmail(user, code));
+        await _emailConfirmationService.SendConfirmationAsync(user, cancellationToken);
 
         return Result.Success();
     }
@@ -296,21 +313,6 @@ public class AuthService(UserManager<ApplicationUser> userManager, SignInManager
     {
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         return refreshToken;
-    }
-
-    public async Task SendConfirmationEmail(ApplicationUser user, string code)
-    {
-        var origin = _configuration["FrontendUrl"];
-
-        var emailBody = EmailBodyBuilder.GenerateEmailBody("EmailConfirmation",
-            templateModel: new Dictionary<string, string>
-            {
-            { "{{name}}", user.FirstName },
-            { "{{action_url}}", $"{origin}/auth/emailConfirmation?userId={user.Id}&code={code}" }
-            }
-        );
-
-        await _emailService.SendAsync(user.Email!, "Survey Basket: Email Confirmation", emailBody);
     }
 
     public async Task SendResetPasswordEmail(ApplicationUser user, string code)

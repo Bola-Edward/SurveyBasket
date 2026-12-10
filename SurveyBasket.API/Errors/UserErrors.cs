@@ -24,4 +24,13 @@ public static class UserErrors
 
     public static readonly Error InvalidCode =
         new("User.InvalidCode", "Invalid code", StatusCodes.Status401Unauthorized);
+
+    public static readonly Error DisabledUser =
+        new("User.DisabledUser", "Disabled user, please contact your administrator", StatusCodes.Status401Unauthorized);
+
+    public static readonly Error LockedUser =
+        new("User.LockedUser", "Locked user, please contact your administrator", StatusCodes.Status401Unauthorized);
+
+    public static readonly Error InvalidRoles =
+        new("User.InvalidRoles", "One or more roles are invalid or unavailable", StatusCodes.Status400BadRequest);
 }

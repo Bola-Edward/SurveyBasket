@@ -1,5 +1,4 @@
-﻿using Hangfire;
-using Microsoft.AspNetCore.Identity.UI.Services;
+﻿
 using Microsoft.Extensions.Caching.Hybrid;
 using SurveyBasket.API.Authentication.Filters;
 using SurveyBasket.API.Settings;
@@ -36,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IEmailConfirmationService, EmailConfirmationService>();
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
