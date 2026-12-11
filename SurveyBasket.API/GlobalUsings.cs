@@ -42,3 +42,8 @@ global using SurveyBasket.API.Contracts.Users.Requests;
 global using SurveyBasket.API.Abstractions.Consts;
 global using SurveyBasket.API.Contracts.Roles.Requests;
 global using SurveyBasket.API.Contracts.Roles.Responses;
+global using HangfireBasicAuthenticationFilter;
+global using HealthChecks.UI.Client;
+global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+global using SurveyBasket.API.Persistence.Seeding;
+global using SurveyBasket.API.Settings;

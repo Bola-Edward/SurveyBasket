@@ -20,7 +20,7 @@ public class QuestionService(ApplicationDbContext context, HybridCache hybridCac
         var searchValue = filters.SearchValue?.Trim();
 
         var questionsQuery = _context.Questions
-            .Where(q => q.PollId == pollId && (string.IsNullOrEmpty(filters.SearchValue) || q.Content.Contains(filters.SearchValue)))
+            .Where(q => q.PollId == pollId && (string.IsNullOrEmpty(searchValue) || q.Content.Contains(searchValue)))
             .AsNoTracking();
 
         // 3. Sorting

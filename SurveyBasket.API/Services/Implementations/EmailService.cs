@@ -2,7 +2,6 @@
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
-using SurveyBasket.API.Settings;
 
 namespace SurveyBasket.API.Services.Implementations;
 

@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.Extensions.Caching.Hybrid;
 using SurveyBasket.API.Authentication.Filters;
+using SurveyBasket.API.Health;
 using SurveyBasket.API.Settings;
 
 namespace SurveyBasket.API;
@@ -43,6 +44,15 @@ public static class DependencyInjection
         services.Configure<EmailSettings>(configuration.GetSection(nameof(EmailSettings)));
         services.AddScoped<IEmailService, EmailService>();
         services.AddBackgroundJobsConfiguration(configuration);
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<ApplicationDbContext>(tags: ["ready"])
+            .AddRedis(configuration.GetConnectionString("Redis")!, name: "redis", tags: ["optional"])
+            .AddHangfire(options =>
+            {
+                options.MinimumAvailableServers = 1;
+            }, name: "hangfire", tags: ["background"])
+            .AddCheck<EmailHealthCheck>("email", tags: ["external"]);
 
         return services;
     }

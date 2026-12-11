@@ -1,9 +1,4 @@
 
-
-using HangfireBasicAuthenticationFilter;
-using SurveyBasket.API.Persistence.Seeding;
-using SurveyBasket.API.Settings;
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddServices(builder.Configuration);
@@ -55,5 +50,24 @@ app.UseAuthorization();
 app.UseExceptionHandler();
 
 app.MapControllers();
+
+// All Health Checks
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
+
+// Liveness
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+// Readiness
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready"),
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
