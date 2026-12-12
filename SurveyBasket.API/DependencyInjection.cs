@@ -1,8 +1,7 @@
-﻿
-using Microsoft.Extensions.Caching.Hybrid;
+﻿using Microsoft.Extensions.Caching.Hybrid;
 using SurveyBasket.API.Authentication.Filters;
 using SurveyBasket.API.Health;
-using SurveyBasket.API.Settings;
+using System.Threading.RateLimiting;
 
 namespace SurveyBasket.API;
 
@@ -53,6 +52,8 @@ public static class DependencyInjection
                 options.MinimumAvailableServers = 1;
             }, name: "hangfire", tags: ["background"])
             .AddCheck<EmailHealthCheck>("email", tags: ["external"]);
+
+        services.AddRateLimitingServices();
 
         return services;
     }
@@ -167,6 +168,46 @@ public static class DependencyInjection
         services.AddHangfireServer();
 
         services.Configure<HangfireSettings>(configuration.GetSection("HangfireSettings"));
+
+        return services;
+    }
+
+
+    public static IServiceCollection AddRateLimitingServices(this IServiceCollection services)
+    {
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            options.AddPolicy("ipLimit", httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 2,
+                        Window = TimeSpan.FromSeconds(20),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    }
+                )
+            );
+
+
+            options.AddPolicy("userLimit", httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: httpContext.User.GetUserId(),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 2,
+                        Window = TimeSpan.FromSeconds(20),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    }
+                )
+            );
+
+        });
+
 
         return services;
     }

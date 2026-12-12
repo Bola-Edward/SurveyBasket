@@ -1,9 +1,12 @@
 ﻿
+using Microsoft.AspNetCore.RateLimiting;
+
 namespace SurveyBasket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 [AllowAnonymous]
+[EnableRateLimiting("ipLimit")]
 public class AuthController(IAuthService authService, ILogger<AuthController> logger) : ControllerBase
 {
     private readonly IAuthService _authService = authService;

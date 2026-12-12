@@ -1,10 +1,12 @@
 ﻿
+using Microsoft.AspNetCore.RateLimiting;
 using SurveyBasket.API.Authentication.Filters;
 
 namespace SurveyBasket.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[EnableRateLimiting("userLimit")]
 public class PollsController(IPollService pollService) : ControllerBase
 {
     private readonly IPollService _pollService = pollService;

@@ -49,6 +49,8 @@ app.UseAuthorization();
 
 app.UseExceptionHandler();
 
+app.UseRateLimiter();
+
 app.MapControllers();
 
 // All Health Checks
