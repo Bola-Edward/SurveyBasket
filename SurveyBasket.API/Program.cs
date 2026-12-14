@@ -12,10 +12,11 @@ await DatabaseSeeder.SeedAsync(app.Services, app.Configuration);
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().WithDocumentPerVersion();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "SurveyBasket API V1");
+        options.SwaggerEndpoint("/openapi/v2.json", "SurveyBasket API V2");
     });
 }
 

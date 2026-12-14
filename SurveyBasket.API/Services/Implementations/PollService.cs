@@ -18,8 +18,7 @@ public class PollService(ApplicationDbContext context, HybridCache hybridCache, 
         return polls.Adapt<IEnumerable<PollResponse>>();
     }
 
-    public async Task<IEnumerable<PollResponse>> GetCurrentAsync(
-    CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<PollResponse>> GetCurrentAsyncV1(CancellationToken cancellationToken = default)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -29,6 +28,18 @@ public class PollService(ApplicationDbContext context, HybridCache hybridCache, 
             .ToListAsync(cancellationToken);
 
         return polls.Adapt<List<PollResponse>>();
+    }
+
+    public async Task<IEnumerable<PollResponseV2>> GetCurrentAsyncV2(CancellationToken cancellationToken = default)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var polls = await _context.polls
+            .Where(x => x.IsPublished && x.StartsAt <= today && x.EndsAt >= today)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        return polls.Adapt<List<PollResponseV2>>();
     }
 
     public async Task<Result<PollResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default)

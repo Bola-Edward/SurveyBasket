@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Caching.Hybrid;
+﻿using Asp.Versioning;
+using Microsoft.Extensions.Caching.Hybrid;
 using SurveyBasket.API.Authentication.Filters;
 using SurveyBasket.API.Health;
 using System.Threading.RateLimiting;
@@ -21,7 +22,6 @@ public static class DependencyInjection
                 .WithOrigins(configuration.GetSection("AllowedOrigins").Get<string[]>()!))
         );
 
-        services.AddSwaggerServices();
         services.AddMapasterConfiguration();
         services.AddFluentValidationConfiguration();
         services.AddAuthConfiguration(configuration);
@@ -54,14 +54,8 @@ public static class DependencyInjection
             .AddCheck<EmailHealthCheck>("email", tags: ["external"]);
 
         services.AddRateLimitingServices();
+        services.AddApiVersioningConfiguration();
 
-        return services;
-    }
-
-
-    public static IServiceCollection AddSwaggerServices(this IServiceCollection services)
-    {
-        services.AddOpenApi();
         return services;
     }
 
@@ -79,7 +73,6 @@ public static class DependencyInjection
             .AddValidatorsFromAssemblyContaining<PollRequestValidator>();
         return services;
     }
-
 
     public static IServiceCollection AddAuthConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
@@ -99,7 +92,6 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
-
 
         var jwtSettings = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>();
 
@@ -130,10 +122,8 @@ public static class DependencyInjection
             option.SignIn.RequireConfirmedEmail = true;
         });
 
-
         return services;
     }
-
 
     public static IServiceCollection AddCachingConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
@@ -154,7 +144,6 @@ public static class DependencyInjection
         return services;
     }
 
-
     public static IServiceCollection AddBackgroundJobsConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         // Add Hangfire services.
@@ -171,7 +160,6 @@ public static class DependencyInjection
 
         return services;
     }
-
 
     public static IServiceCollection AddRateLimitingServices(this IServiceCollection services)
     {
@@ -192,7 +180,6 @@ public static class DependencyInjection
                 )
             );
 
-
             options.AddPolicy("userLimit", httpContext =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     partitionKey: httpContext.User.GetUserId(),
@@ -208,6 +195,23 @@ public static class DependencyInjection
 
         });
 
+        return services;
+    }
+
+    public static IServiceCollection AddApiVersioningConfiguration(this IServiceCollection services)
+    {
+        services.AddApiVersioning(options =>
+        {
+            options.DefaultApiVersion = new ApiVersion(1, 0);
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.ReportApiVersions = true;
+        })
+        .AddApiExplorer(options =>
+        {
+            options.GroupNameFormat = "'v'VVV";
+            options.SubstituteApiVersionInUrl = true;
+        })
+        .AddOpenApi();
 
         return services;
     }
