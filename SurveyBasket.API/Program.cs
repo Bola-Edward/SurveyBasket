@@ -1,4 +1,6 @@
 
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddServices(builder.Configuration);
@@ -13,10 +15,10 @@ await DatabaseSeeder.SeedAsync(app.Services, app.Configuration);
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().WithDocumentPerVersion();
-    app.UseSwaggerUI(options =>
+    app.MapScalarApiReference(options =>
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "SurveyBasket API V1");
-        options.SwaggerEndpoint("/openapi/v2.json", "SurveyBasket API V2");
+        options.AddDocument("v1", "SurveyBasket API V1")
+               .AddDocument("v2", "SurveyBasket API V2");
     });
 }
 

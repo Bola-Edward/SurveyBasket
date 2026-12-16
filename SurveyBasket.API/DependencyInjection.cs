@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.OpenApi;
 using SurveyBasket.API.Authentication.Filters;
 using SurveyBasket.API.Health;
 using System.Threading.RateLimiting;
@@ -54,7 +55,7 @@ public static class DependencyInjection
             .AddCheck<EmailHealthCheck>("email", tags: ["external"]);
 
         services.AddRateLimitingServices();
-        services.AddApiVersioningConfiguration();
+        services.AddApiVersioningAndOpenApiConfiguration();
 
         return services;
     }
@@ -198,7 +199,7 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddApiVersioningConfiguration(this IServiceCollection services)
+    public static IServiceCollection AddApiVersioningAndOpenApiConfiguration(this IServiceCollection services)
     {
         services.AddApiVersioning(options =>
         {
@@ -211,8 +212,33 @@ public static class DependencyInjection
             options.GroupNameFormat = "'v'VVV";
             options.SubstituteApiVersionInUrl = true;
         })
-        .AddOpenApi();
+        .AddOpenApi(options =>
+        {
+            options.Document.AddDocumentTransformer(
+                (document, context, cancellationToken) =>
+                {
+                    document.Components ??= new OpenApiComponents();
+
+                    document.Components.SecuritySchemes ??=
+                        new Dictionary<string, IOpenApiSecurityScheme>();
+
+                    document.Components.SecuritySchemes["Bearer"] =
+                        new OpenApiSecurityScheme
+                        {
+                            Type = SecuritySchemeType.Http,
+                            Scheme = "bearer",
+                            BearerFormat = "JWT",
+                            Description = "Enter JWT Bearer token"
+                        };
+
+                    return Task.CompletedTask;
+                });
+        });
 
         return services;
     }
+
+
+
+
 }
