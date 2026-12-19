@@ -2,6 +2,13 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.OpenApi;
 using SurveyBasket.API.Authentication.Filters;
+using SurveyBasket.API.Features.Polls.Commands.CreatePoll;
+using SurveyBasket.API.Features.Polls.Commands.DeletePoll;
+using SurveyBasket.API.Features.Polls.Commands.TogglePublish;
+using SurveyBasket.API.Features.Polls.Commands.UpdatePoll;
+using SurveyBasket.API.Features.Polls.Queries.GetCurrentPolls;
+using SurveyBasket.API.Features.Polls.Queries.GetPollById;
+using SurveyBasket.API.Features.Polls.Queries.GetPolls;
 using SurveyBasket.API.Health;
 using System.Threading.RateLimiting;
 
@@ -29,7 +36,6 @@ public static class DependencyInjection
         services.AddCachingConfiguration(configuration);
 
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<IPollService, PollService>();
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IVoteService, VoteService>();
         services.AddScoped<IResultService, ResultService>();
@@ -56,6 +62,7 @@ public static class DependencyInjection
 
         services.AddRateLimitingServices();
         services.AddApiVersioningAndOpenApiConfiguration();
+        services.AddCqrs();
 
         return services;
     }
@@ -239,6 +246,17 @@ public static class DependencyInjection
     }
 
 
-
+    public static IServiceCollection AddCqrs(this IServiceCollection services)
+    {
+        services.AddScoped<ICommandHandler<CreatePollCommand, Result<PollResponse>>, CreatePollCommandHandler>();
+        services.AddScoped<ICommandHandler<DeletePollCommand, Result>, DeletePollCommandHandler>();
+        services.AddScoped<ICommandHandler<TogglePublishCommand, Result>, TogglePublishCommandHandler>();
+        services.AddScoped<ICommandHandler<UpdatePollCommand, Result>, UpdatePollCommandHandler>();
+        services.AddScoped<IQueryHandler<GetPollsQuery, IEnumerable<PollResponse>>, GetPollsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetCurrentPollsV1Query, IEnumerable<PollResponse>>, GetCurrentPollsV1QueryHandler>();
+        services.AddScoped<IQueryHandler<GetCurrentPollsV2Query, IEnumerable<PollResponseV2>>, GetCurrentPollsV2QueryHandler>();
+        services.AddScoped<IQueryHandler<GetPollByIdQuery, Result<PollResponse>>, GetPollByIdQueryHandler>();
+        return services;
+    }
 
 }

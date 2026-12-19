@@ -30,6 +30,7 @@ global using System.ComponentModel.DataAnnotations;
 global using System.Security.Cryptography;
 global using SurveyBasket.API.Contracts.Authentication.Requests;
 global using SurveyBasket.API.Abstractions;
+global using SurveyBasket.API.Abstractions.Messaging;
 global using SurveyBasket.API.Errors;
 global using SurveyBasket.API.Contracts.Answer.Responses;
 global using SurveyBasket.API.Contracts.Question.Requests;
