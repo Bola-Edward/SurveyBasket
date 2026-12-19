@@ -70,22 +70,19 @@ public class PollService(ApplicationDbContext context, HybridCache hybridCache, 
         return Result<PollResponse>.Success(response);
     }
 
-    public async Task<Result> UpdateAsync(int id, PollRequest poll, CancellationToken cancellationToken = default)
+    public async Task<Result> UpdateAsync(int id, PollRequest request, CancellationToken cancellationToken = default)
     {
         var currentPoll = await _context.polls.FindAsync(id, cancellationToken);
 
         if (currentPoll is null)
             return Result.Failure(PollErrors.NotFound);
 
-        var isExistingTitle = await _context.polls.AnyAsync(x => x.Title == poll.Title && x.Id != id, cancellationToken);
+        var isExistingTitle = await _context.polls.AnyAsync(x => x.Title == request.Title && x.Id != id, cancellationToken);
 
         if (isExistingTitle)
             return Result.Failure(PollErrors.DuplicateTitle);
 
-        currentPoll.Title = poll.Title;
-        currentPoll.Summary = poll.Summary;
-        currentPoll.StartsAt = poll.StartsAt;
-        currentPoll.EndsAt = poll.EndsAt;
+        currentPoll = request.Adapt(currentPoll);
 
         await _context.SaveChangesAsync(cancellationToken);
 

@@ -6,10 +6,10 @@ public class RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDb
     private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
     private readonly ApplicationDbContext _context = context;
 
-    public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool? includeDisabled = false, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool includeDisabled = false, CancellationToken cancellationToken = default)
     {
         return await _roleManager.Roles
-            .Where(r => !r.IsDefault && (!r.IsDeleted || includeDisabled == true))
+            .Where(r => !r.IsDefault && (!r.IsDeleted || includeDisabled))
             .ProjectToType<RoleResponse>()
             .ToListAsync(cancellationToken);
     }

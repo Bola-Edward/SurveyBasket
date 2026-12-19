@@ -61,7 +61,7 @@ public class QuestionsController(IQuestionService questionService) : ControllerB
         return NoContent();
     }
 
-    [HttpPut("{id}/toggleStatus")]
+    [HttpPut("{id}/toggle-status")]
     [Authorize(Roles = DefaultRoles.AdminRoleName)]
     [HasPermission(DefaultPermissions.QuestionsUpdate)]
     public async Task<IActionResult> TogglePublish([FromRoute] int pollId, [FromRoute] int id, CancellationToken cancellationToken)

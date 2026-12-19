@@ -5,7 +5,6 @@ namespace SurveyBasket.API.Services.Implementations;
 
 public class AuthService(UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
-    ILogger<AuthService> logger,
     IJwtProvider jwtProvider,
     IUserClaimsPrincipalFactory<ApplicationUser> claimsPrincipalFactory,
     IConfiguration configuration,
@@ -14,7 +13,6 @@ public class AuthService(UserManager<ApplicationUser> userManager,
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
-    private readonly ILogger<AuthService> _logger = logger;
     private readonly IJwtProvider _jwtProvider = jwtProvider;
     private readonly IUserClaimsPrincipalFactory<ApplicationUser> _userClaimsPrincipal = claimsPrincipalFactory;
     private readonly IConfiguration _configuration = configuration;
@@ -269,8 +267,6 @@ public class AuthService(UserManager<ApplicationUser> userManager,
 
         var code = await _userManager.GeneratePasswordResetTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-
-        _logger.LogInformation("Reset Code: {code}", code);
 
         BackgroundJob.Enqueue(() => SendResetPasswordEmail(user, code));
 

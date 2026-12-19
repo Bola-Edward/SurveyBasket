@@ -95,7 +95,7 @@ public class PollsController(IPollService pollService) : ControllerBase
         return NoContent();
     }
 
-    [HttpPut("{id}/togglePublish")]
+    [HttpPut("{id}/toggle-publish")]
     [Authorize(Roles = DefaultRoles.AdminRoleName)]
     [HasPermission(DefaultPermissions.PollsUpdate)]
     public async Task<IActionResult> TogglePublish([FromRoute] int id, CancellationToken cancellationToken)

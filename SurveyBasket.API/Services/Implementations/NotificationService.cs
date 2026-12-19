@@ -9,28 +9,27 @@ public class NotificationService(ApplicationDbContext context, UserManager<Appli
     private readonly IConfiguration _configuration = configuration;
     private readonly IEmailService _emailService = emailService;
 
-    public async Task SendNewPollsNotification(int? pollId = null)
+    public async Task SendNewPollsNotification(int? pollId = null, CancellationToken cancellationToken = default)
     {
-        IEnumerable<Poll> polls = [];
+        var pollsQuery = _context.polls.AsNoTracking().Where(x => x.IsPublished);
 
         if (pollId.HasValue)
         {
-            var poll = await _context.polls.SingleOrDefaultAsync(x => x.Id == pollId && x.IsPublished);
-            polls = [poll!];
+            pollsQuery = pollsQuery.Where(x => x.Id == pollId.Value);
         }
         else
         {
-            polls = await _context.polls
-                .Where(x => x.IsPublished && x.StartsAt == DateOnly.FromDateTime(DateTime.UtcNow))
-                .AsNoTracking()
-                .ToListAsync();
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            pollsQuery = pollsQuery.Where(x => x.StartsAt == today);
         }
 
-        if (!polls.Any())
+        var polls = await pollsQuery.ToListAsync(cancellationToken);
+
+        if (polls.Count == 0)
             return;
 
-        //todo: Select Members Only
-        var users = await _userManager.Users.ToListAsync();
+        var users = await _userManager.GetUsersInRoleAsync(DefaultRoles.MemberRoleName);
 
         foreach (var poll in polls)
         {

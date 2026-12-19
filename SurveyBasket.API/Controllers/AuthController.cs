@@ -5,8 +5,8 @@ namespace SurveyBasket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[AllowAnonymous]
 [EnableRateLimiting("ipLimit")]
+[AllowAnonymous]
 public class AuthController(IAuthService authService, ILogger<AuthController> logger) : ControllerBase
 {
     private readonly IAuthService _authService = authService;

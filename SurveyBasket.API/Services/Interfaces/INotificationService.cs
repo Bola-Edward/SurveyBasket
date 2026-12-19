@@ -2,5 +2,5 @@
 
 public interface INotificationService
 {
-    Task SendNewPollsNotification(int? pollId = null);
+    Task SendNewPollsNotification(int? pollId = null, CancellationToken cancellation = default);
 }
