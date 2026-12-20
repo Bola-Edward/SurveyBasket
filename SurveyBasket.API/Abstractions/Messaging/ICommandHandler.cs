@@ -1,7 +1,8 @@
+using MediatR;
+
 namespace SurveyBasket.API.Abstractions.Messaging;
 
-public interface ICommandHandler<TCommand, TResponse>
+public interface ICommandHandler<TCommand, TResponse> : IRequestHandler<TCommand, TResponse>
     where TCommand : ICommand<TResponse>
 {
-    Task<TResponse> Handle(TCommand command, CancellationToken cancellationToken = default);
 }

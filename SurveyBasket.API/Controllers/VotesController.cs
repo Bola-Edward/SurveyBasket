@@ -1,6 +1,5 @@
-﻿
+﻿using MediatR;
 using Microsoft.AspNetCore.RateLimiting;
-using SurveyBasket.API.Contracts.Question.Responses;
 using SurveyBasket.API.Contracts.Vote.Requests;
 using SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
 using SurveyBasket.API.Features.Votes.Commands.SubmitVote;
@@ -11,12 +10,12 @@ namespace SurveyBasket.API.Controllers;
 [ApiController]
 [Authorize(Roles = DefaultRoles.MemberRoleName)]
 [EnableRateLimiting("userLimit")]
-public class VotesController : ControllerBase
+public class VotesController(ISender sender) : ControllerBase
 {
     [HttpGet("")]
-    public async Task<IActionResult> Start([FromRoute] int pollId, [FromServices] IQueryHandler<GetAvailableQuestionsQuery, Result<IEnumerable<QuestionResponse>>> handler, CancellationToken cancellationToken)
+    public async Task<IActionResult> Start([FromRoute] int pollId, CancellationToken cancellationToken)
     {
-        var result = await handler.Handle(new GetAvailableQuestionsQuery(pollId), cancellationToken);
+        var result = await sender.Send(new GetAvailableQuestionsQuery(pollId), cancellationToken);
 
         if (result.IsFailure)
             return result.ToProblem();
@@ -25,7 +24,7 @@ public class VotesController : ControllerBase
     }
 
     [HttpPost("")]
-    public async Task<IActionResult> Vote([FromRoute] int pollId, [FromBody] VoteRequest request, [FromServices] ICommandHandler<SubmitVoteCommand, Result> handler, CancellationToken cancellationToken)
+    public async Task<IActionResult> Vote([FromRoute] int pollId, [FromBody] VoteRequest request, CancellationToken cancellationToken)
     {
         var userId = User.GetUserId();
         if (string.IsNullOrWhiteSpace(userId))
@@ -33,7 +32,7 @@ public class VotesController : ControllerBase
 
         var answers = request.VoteAnswers.Select(a => new VoteSelection(a.QuestionId, a.AnswerId)).ToArray();
         var command = new SubmitVoteCommand(pollId, userId, answers);
-        var result = await handler.Handle(command, cancellationToken);
+        var result = await sender.Send(command, cancellationToken);
 
         if (result.IsFailure)
             return result.ToProblem();
