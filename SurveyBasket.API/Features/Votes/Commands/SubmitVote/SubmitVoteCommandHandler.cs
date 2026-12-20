@@ -1,5 +1,5 @@
 using Microsoft.Data.SqlClient;
-using SurveyBasket.API.Features.Polls.Queries.GetCurrentPolls;
+using SurveyBasket.API.Features.Polls;
 
 namespace SurveyBasket.API.Features.Votes.Commands.SubmitVote;
 

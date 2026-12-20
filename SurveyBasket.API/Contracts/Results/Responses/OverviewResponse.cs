@@ -4,5 +4,5 @@ public record OverviewResponse(
     int TotalPolls,
     int TotalVotes,
     int TotalQuestions,
-    IEnumerable<PollResponse> Polls
+    IEnumerable<OverviewPollResponse> Polls
 );

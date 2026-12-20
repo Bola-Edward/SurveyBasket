@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.RateLimiting;
-using SurveyBasket.API.Contracts.Vote.Requests;
+using SurveyBasket.API.Contracts.Votes.Requests;
 using SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
 using SurveyBasket.API.Features.Votes.Commands.SubmitVote;
 

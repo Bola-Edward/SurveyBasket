@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using SurveyBasket.API.Authentication.Filters;
 using SurveyBasket.API.Features.Polls.Commands.CreatePoll;
 using SurveyBasket.API.Features.Polls.Commands.DeletePoll;
-using SurveyBasket.API.Features.Polls.Commands.TogglePublish;
+using SurveyBasket.API.Features.Polls.Commands.TogglePollPublishStatus;
 using SurveyBasket.API.Features.Polls.Commands.UpdatePoll;
 using SurveyBasket.API.Features.Polls.Queries.GetCurrentPolls;
 using SurveyBasket.API.Features.Polls.Queries.GetPollById;
@@ -112,7 +112,7 @@ public class PollsController(ISender sender) : ControllerBase
     [HasPermission(DefaultPermissions.PollsUpdate)]
     public async Task<IActionResult> TogglePublish([FromRoute] int id, CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new TogglePublishCommand(id), cancellationToken);
+        var result = await sender.Send(new TogglePollPublishStatusCommand(id), cancellationToken);
 
         if (result.IsFailure)
             return result.ToProblem();

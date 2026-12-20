@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.OpenApi;
 using SurveyBasket.API.Authentication.Filters;
+using SurveyBasket.API.ExceptionHandling;
 using SurveyBasket.API.Health;
 using System.Threading.RateLimiting;
 

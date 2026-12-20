@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Caching.Hybrid;
-using SurveyBasket.API.Contracts.Question.Responses;
-using SurveyBasket.API.Features.Polls.Queries.GetCurrentPolls;
+using SurveyBasket.API.Contracts.Questions.Responses;
+using SurveyBasket.API.Features.Polls;
 
 namespace SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
 

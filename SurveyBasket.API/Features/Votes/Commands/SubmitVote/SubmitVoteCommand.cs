@@ -5,5 +5,3 @@ public sealed record SubmitVoteCommand(
     string UserId,
     IReadOnlyList<VoteSelection> Answers
 ) : ICommand<Result>;
-
-public sealed record VoteSelection(int QuestionId, int AnswerId);

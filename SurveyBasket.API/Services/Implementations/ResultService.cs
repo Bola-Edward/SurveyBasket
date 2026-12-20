@@ -64,7 +64,7 @@ public class ResultService(ApplicationDbContext context) : IResultService
         var totalQuestions = await _context.Questions.CountAsync(cancellationToken);
 
         var polls = await _context.polls
-            .Select(p => new Contracts.Results.Responses.PollResponse(
+            .Select(p => new Contracts.Results.Responses.OverviewPollResponse(
                 p.Id,
                 p.Title,
                 p.Votes.Count()

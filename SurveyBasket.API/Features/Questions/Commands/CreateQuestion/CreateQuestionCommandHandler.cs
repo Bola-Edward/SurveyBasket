@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Caching.Hybrid;
-using SurveyBasket.API.Contracts.Question.Responses;
+using SurveyBasket.API.Contracts.Questions.Responses;
 
 namespace SurveyBasket.API.Features.Questions.Commands.CreateQuestion;
 
