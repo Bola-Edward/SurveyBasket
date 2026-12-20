@@ -16,6 +16,7 @@ using SurveyBasket.API.Features.Questions.Commands.UpdateQuestion;
 using SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
 using SurveyBasket.API.Features.Questions.Queries.GetQuestionById;
 using SurveyBasket.API.Features.Questions.Queries.GetQuestions;
+using SurveyBasket.API.Features.Votes.Commands.SubmitVote;
 using SurveyBasket.API.Health;
 using System.Threading.RateLimiting;
 
@@ -43,7 +44,6 @@ public static class DependencyInjection
         services.AddCachingConfiguration(configuration);
 
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<IVoteService, VoteService>();
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IUserService, UserService>();
@@ -268,6 +268,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetQuestionsQuery, Result<PaginatedList<QuestionResponse>>>, GetQuestionsQueryHandler>();
         services.AddScoped<IQueryHandler<GetQuestionByIdQuery, Result<QuestionResponse>>, GetQuestionByIdQueryHandler>();
         services.AddScoped<IQueryHandler<GetAvailableQuestionsQuery, Result<IEnumerable<QuestionResponse>>>, GetAvailableQuestionsQueryHandler>();
+        services.AddScoped<ICommandHandler<SubmitVoteCommand, Result>, SubmitVoteCommandHandler>();
         return services;
     }
 

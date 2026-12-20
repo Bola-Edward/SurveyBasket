@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using SurveyBasket.API.Contracts.Question.Responses;
 using SurveyBasket.API.Contracts.Vote.Requests;
 using SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
+using SurveyBasket.API.Features.Votes.Commands.SubmitVote;
 
 namespace SurveyBasket.API.Controllers;
 
@@ -10,10 +11,8 @@ namespace SurveyBasket.API.Controllers;
 [ApiController]
 [Authorize(Roles = DefaultRoles.MemberRoleName)]
 [EnableRateLimiting("userLimit")]
-public class VotesController(IVoteService voteService) : ControllerBase
+public class VotesController : ControllerBase
 {
-    private readonly IVoteService _voteService = voteService;
-
     [HttpGet("")]
     public async Task<IActionResult> Start([FromRoute] int pollId, [FromServices] IQueryHandler<GetAvailableQuestionsQuery, Result<IEnumerable<QuestionResponse>>> handler, CancellationToken cancellationToken)
     {
@@ -26,9 +25,15 @@ public class VotesController(IVoteService voteService) : ControllerBase
     }
 
     [HttpPost("")]
-    public async Task<IActionResult> Vote([FromRoute] int pollId, [FromBody] VoteRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Vote([FromRoute] int pollId, [FromBody] VoteRequest request, [FromServices] ICommandHandler<SubmitVoteCommand, Result> handler, CancellationToken cancellationToken)
     {
-        var result = await _voteService.AddAsync(pollId, User.GetUserId()!, request, cancellationToken);
+        var userId = User.GetUserId();
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
+        var answers = request.VoteAnswers.Select(a => new VoteSelection(a.QuestionId, a.AnswerId)).ToArray();
+        var command = new SubmitVoteCommand(pollId, userId, answers);
+        var result = await handler.Handle(command, cancellationToken);
 
         if (result.IsFailure)
             return result.ToProblem();
