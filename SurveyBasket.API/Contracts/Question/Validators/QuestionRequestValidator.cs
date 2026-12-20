@@ -7,7 +7,7 @@ public class QuestionRequestValidator : AbstractValidator<QuestionRequest>
     {
         RuleFor(x => x.Content)
             .NotEmpty()
-            .MaximumLength(1000);
+            .MaximumLength(500);
 
         RuleForEach(x => x.Answers)
             .NotEmpty()

@@ -1,6 +1,8 @@
 ﻿
 using Microsoft.AspNetCore.RateLimiting;
+using SurveyBasket.API.Contracts.Question.Responses;
 using SurveyBasket.API.Contracts.Vote.Requests;
+using SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
 
 namespace SurveyBasket.API.Controllers;
 
@@ -8,17 +10,14 @@ namespace SurveyBasket.API.Controllers;
 [ApiController]
 [Authorize(Roles = DefaultRoles.MemberRoleName)]
 [EnableRateLimiting("userLimit")]
-public class VotesController(IQuestionService questionService, IVoteService voteService) : ControllerBase
+public class VotesController(IVoteService voteService) : ControllerBase
 {
-    private readonly IQuestionService _questionService = questionService;
     private readonly IVoteService _voteService = voteService;
 
     [HttpGet("")]
-    public async Task<IActionResult> Start([FromRoute] int pollId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Start([FromRoute] int pollId, [FromServices] IQueryHandler<GetAvailableQuestionsQuery, Result<IEnumerable<QuestionResponse>>> handler, CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId();
-
-        var result = await _questionService.GetAvailableAsync(pollId, cancellationToken);
+        var result = await handler.Handle(new GetAvailableQuestionsQuery(pollId), cancellationToken);
 
         if (result.IsFailure)
             return result.ToProblem();

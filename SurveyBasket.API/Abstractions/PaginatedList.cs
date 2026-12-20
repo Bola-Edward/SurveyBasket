@@ -1,5 +1,4 @@
-﻿using System.Collections.Specialized;
-
+﻿
 namespace SurveyBasket.API.Abstractions;
 
 public class PaginatedList<T>

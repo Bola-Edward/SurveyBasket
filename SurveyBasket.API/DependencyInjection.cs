@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.OpenApi;
 using SurveyBasket.API.Authentication.Filters;
+using SurveyBasket.API.Contracts.Question.Responses;
 using SurveyBasket.API.Features.Polls.Commands.CreatePoll;
 using SurveyBasket.API.Features.Polls.Commands.DeletePoll;
 using SurveyBasket.API.Features.Polls.Commands.TogglePublish;
@@ -9,6 +10,12 @@ using SurveyBasket.API.Features.Polls.Commands.UpdatePoll;
 using SurveyBasket.API.Features.Polls.Queries.GetCurrentPolls;
 using SurveyBasket.API.Features.Polls.Queries.GetPollById;
 using SurveyBasket.API.Features.Polls.Queries.GetPolls;
+using SurveyBasket.API.Features.Questions.Commands.CreateQuestion;
+using SurveyBasket.API.Features.Questions.Commands.ToggleQuestionStatus;
+using SurveyBasket.API.Features.Questions.Commands.UpdateQuestion;
+using SurveyBasket.API.Features.Questions.Queries.GetAvailableQuestions;
+using SurveyBasket.API.Features.Questions.Queries.GetQuestionById;
+using SurveyBasket.API.Features.Questions.Queries.GetQuestions;
 using SurveyBasket.API.Health;
 using System.Threading.RateLimiting;
 
@@ -36,7 +43,6 @@ public static class DependencyInjection
         services.AddCachingConfiguration(configuration);
 
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IVoteService, VoteService>();
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<INotificationService, NotificationService>();
@@ -256,6 +262,12 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetCurrentPollsV1Query, IEnumerable<PollResponse>>, GetCurrentPollsV1QueryHandler>();
         services.AddScoped<IQueryHandler<GetCurrentPollsV2Query, IEnumerable<PollResponseV2>>, GetCurrentPollsV2QueryHandler>();
         services.AddScoped<IQueryHandler<GetPollByIdQuery, Result<PollResponse>>, GetPollByIdQueryHandler>();
+        services.AddScoped<ICommandHandler<CreateQuestionCommand, Result<QuestionResponse>>, CreateQuestionCommandHandler>();
+        services.AddScoped<ICommandHandler<UpdateQuestionCommand, Result>, UpdateQuestionCommandHandler>();
+        services.AddScoped<ICommandHandler<ToggleQuestionStatusCommand, Result>, ToggleQuestionStatusCommandHandler>();
+        services.AddScoped<IQueryHandler<GetQuestionsQuery, Result<PaginatedList<QuestionResponse>>>, GetQuestionsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetQuestionByIdQuery, Result<QuestionResponse>>, GetQuestionByIdQueryHandler>();
+        services.AddScoped<IQueryHandler<GetAvailableQuestionsQuery, Result<IEnumerable<QuestionResponse>>>, GetAvailableQuestionsQueryHandler>();
         return services;
     }
 
