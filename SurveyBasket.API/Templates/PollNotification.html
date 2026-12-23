@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +29,7 @@
             box-sizing: border-box;
         }
 
-        body, table, td, a {
+        body, table, td{{#frontend}}, a{{/frontend}} {
             -webkit-text-size-adjust: 100%;
             -ms-text-size-adjust: 100%;
         }
@@ -44,6 +44,7 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        {{#frontend}}
         .btn-primary {
             transition: background-color 0.2s ease, transform 0.15s ease;
         }
@@ -56,6 +57,7 @@
             color: #4ade80 !important;
             text-decoration: underline !important;
         }
+        {{/frontend}}
 
         @media only screen and (max-width: 600px) {
             .email-wrapper {
@@ -75,12 +77,14 @@
                 font-size: 22px !important;
             }
 
+            {{#frontend}}
             .btn-primary {
                 display: block !important;
                 width: 100% !important;
                 text-align: center !important;
                 padding: 15px 20px !important;
             }
+            {{/frontend}}
         }
     </style>
 </head>
@@ -131,6 +135,7 @@
                                             We have a new poll for you <strong style="color: #ffffff; font-weight: 600;">[{{pollTill}}]</strong>, so we would like to invite you to participate.
                                         </p>
 
+                                        {{#frontend}}
                                         <p style="margin: 0 0 32px 0; font-size: 15px; line-height: 1.6; color: #a1a1aa;">
                                             Click on the button below to share your opinion — available until <strong style="color: #22bc66; font-weight: 600;">{{endDate}}</strong>.
                                         </p>
@@ -140,13 +145,13 @@
                                             <tr>
                                                 <td align="center" style="padding: 4px 0 36px 0;">
                                                     <!--[if mso]>
-                                                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{url}}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="13%" stroke="f" fillcolor="#22bc66">
+                                                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{action_url}}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="13%" stroke="f" fillcolor="#22bc66">
                                                       <w:anchorlock/>
                                                       <center style="color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:bold;">Start Poll</center>
                                                     </v:roundrect>
                                                     <![endif]-->
                                                     <!--[if !mso]><!-->
-                                                    <a href="{{url}}" target="_blank" class="btn-primary" style="display: inline-block; background-color: #22bc66; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; padding: 14px 36px; border-radius: 6px; box-shadow: 0 4px 14px rgba(34, 188, 102, 0.3);">
+                                                    <a href="{{action_url}}" target="_blank" class="btn-primary" style="display: inline-block; background-color: #22bc66; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; padding: 14px 36px; border-radius: 6px; box-shadow: 0 4px 14px rgba(34, 188, 102, 0.3);">
                                                         Start Poll
                                                     </a>
                                                     <!--<![endif]-->
@@ -154,12 +159,20 @@
                                             </tr>
                                         </table>
 
+                                        {{/frontend}}
+                                        {{#api}}
+                                        <p style="line-height: 1.6;">Use the poll ID to get questions with <code>GET /api/polls/{{pollId}}/votes</code>. Submit your answers with POST to the same endpoint using your member account.</p>
+                                        <p>Poll ID<br><code style="word-break: break-all; color: #4ade80;">{{pollId}}</code></p>
+                                        <p>Closing date<br><code style="word-break: break-all; color: #4ade80;">{{endDate}}</code></p>
+                                        {{/api}}
+
                                         <!-- Sign-off -->
                                         <p style="margin: 0 0 32px 0; font-size: 15px; line-height: 1.6; color: #d4d4d8;">
                                             Thanks,<br>
                                             <strong style="color: #ffffff; font-weight: 600;">Survey Basket team</strong>
                                         </p>
 
+                                        {{#frontend}}
                                         <!-- Divider -->
                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
@@ -172,10 +185,11 @@
                                             If you're having trouble with the button above, copy and paste the URL below into your web browser:
                                         </p>
                                         <p style="margin: 0; font-size: 13px; line-height: 1.5; word-break: break-all;">
-                                            <a href="{{url}}" target="_blank" class="fallback-link" style="color: #22bc66; text-decoration: none;">
-                                                {{url}}
+                                            <a href="{{action_url}}" target="_blank" class="fallback-link" style="color: #22bc66; text-decoration: none;">
+                                                {{action_url}}
                                             </a>
                                         </p>
+                                        {{/frontend}}
 
                                     </td>
                                 </tr>

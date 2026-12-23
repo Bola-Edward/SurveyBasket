@@ -12,8 +12,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddServices(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection") ??
-            throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+        var connectionString = GetRequiredConnectionString(configuration, "DefaultConnection");
+        var redisConnection = GetRequiredConnectionString(configuration, "Redis");
+        GetRequiredConnectionString(configuration, "HangfireConnection");
+        var allowedOrigins = GetAllowedOrigins(configuration);
 
         services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
         services.AddControllers();
@@ -21,7 +23,7 @@ public static class DependencyInjection
         services.AddCors(options => options.AddDefaultPolicy(builder => builder
                 .AllowAnyMethod()
                 .AllowAnyHeader()
-                .WithOrigins(configuration.GetSection("AllowedOrigins").Get<string[]>()!))
+                .WithOrigins(allowedOrigins))
         );
 
         services.AddMapasterConfiguration();
@@ -39,13 +41,17 @@ public static class DependencyInjection
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
 
-        services.Configure<EmailSettings>(configuration.GetSection(nameof(EmailSettings)));
+        services.AddOptions<EmailSettings>()
+            .Bind(configuration.GetSection(nameof(EmailSettings)))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         services.AddScoped<IEmailService, EmailService>();
         services.AddBackgroundJobsConfiguration(configuration);
 
         services.AddHealthChecks()
             .AddDbContextCheck<ApplicationDbContext>(tags: ["ready"])
-            .AddRedis(configuration.GetConnectionString("Redis")!, name: "redis", tags: ["optional"])
+            .AddRedis(redisConnection, name: "redis", tags: ["optional"])
             .AddHangfire(options =>
             {
                 options.MinimumAvailableServers = 1;
@@ -57,6 +63,47 @@ public static class DependencyInjection
         services.AddCqrs();
 
         return services;
+    }
+
+    private static string GetRequiredConnectionString(IConfiguration configuration, string name)
+    {
+        var value = configuration.GetConnectionString(name);
+        if (string.IsNullOrWhiteSpace(value))
+            throw new InvalidOperationException($"Configuration 'ConnectionStrings:{name}' is required and cannot be blank.");
+
+        return value;
+    }
+
+    private static string[] GetAllowedOrigins(IConfiguration configuration)
+    {
+        var section = configuration.GetSection("AllowedOrigins");
+        // The JSON configuration provider can represent an empty array as an empty string.
+        if (!string.IsNullOrEmpty(section.Value))
+            throw new InvalidOperationException("Configuration 'AllowedOrigins' must be an array of HTTP or HTTPS origins.");
+
+        var origins = new List<string>();
+        foreach (var entry in section.GetChildren())
+        {
+            if (!int.TryParse(entry.Key, out var index) || index < 0)
+                throw new InvalidOperationException("Configuration 'AllowedOrigins' requires numeric array indices.");
+
+            var value = entry.Value;
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+                uri.Scheme is not ("http" or "https") ||
+                !uri.IsWellFormedOriginalString() ||
+                uri.HostNameType is UriHostNameType.Unknown or UriHostNameType.Basic ||
+                value.EndsWith(':') ||
+                // Check the raw authority so URI normalization cannot hide paths such as /a/..
+                value.AsSpan(uri.Scheme.Length + "://".Length).ContainsAny("/\\?#@*"))
+            {
+                throw new InvalidOperationException(
+                    $"Configuration 'AllowedOrigins[{index}]' must be an absolute HTTP or HTTPS origin (scheme, host and optional port only).");
+            }
+
+            origins.Add(uri.GetLeftPart(UriPartial.Authority));
+        }
+
+        return origins.ToArray();
     }
 
     public static IServiceCollection AddMapasterConfiguration(this IServiceCollection services)

@@ -122,6 +122,22 @@ public class AuthServiceLoginTests
         await _users.Received(1).UpdateAsync(_user);
     }
 
+    [Fact]
+    public async Task GetTokenAsync_WhenRefreshTokenUpdateFails_ReturnsRefreshTokenUpdateFailed()
+    {
+        _signIn.CheckPasswordSignInAsync(_user, Password, true).Returns(SignInResult.Success);
+        _claims.CreateAsync(_user).Returns(new ClaimsPrincipal(new ClaimsIdentity()));
+        _jwt.GenerateToken(_user, Arg.Any<IEnumerable<string>>(), Arg.Any<IEnumerable<string>>())
+            .Returns(("test-jwt", 900));
+        _users.UpdateAsync(_user).Returns(IdentityResult.Failed(new IdentityError { Code = "ConcurrencyFailure" }));
+
+        var result = await _service.GetTokenAsync(Email, Password, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(AuthErrors.RefreshTokenUpdateFailed, result.Error);
+        await _users.Received(1).UpdateAsync(_user);
+    }
+
     private async Task AssertNoTokensIssuedAsync()
     {
         await _claims.DidNotReceive().CreateAsync(Arg.Any<ApplicationUser>());

@@ -30,18 +30,18 @@ public class EmailConfirmationService(UserManager<ApplicationUser> userManager, 
             return;
 
         // 2. Prepare confirmation URL
-        var origin = _configuration["FrontendUrl"]!.TrimEnd('/');
-
-        var confirmationUrl =
-            $"{origin}/auth/emailConfirmation?userId={user.Id}&code={code}";
+        var confirmationUrl = EmailBodyBuilder.FrontendLink(_configuration["FrontendUrl"], "/auth/emailConfirmation",
+            new() { ["userId"] = user.Id, ["code"] = code });
 
         // 3. Generate email body
         var emailBody = EmailBodyBuilder.GenerateEmailBody(
             "EmailConfirmation",
+            confirmationUrl,
             new Dictionary<string, string>
             {
                 ["{{name}}"] = user.FirstName,
-                ["{{action_url}}"] = confirmationUrl
+                ["{{userId}}"] = user.Id,
+                ["{{code}}"] = code
             });
 
         // 4. Send email

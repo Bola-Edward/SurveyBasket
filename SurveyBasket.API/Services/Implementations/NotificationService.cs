@@ -43,15 +43,15 @@ public class NotificationService(ApplicationDbContext context, UserManager<Appli
 
     private async Task SendPollNotificationEmail(ApplicationUser user, Poll poll)
     {
-        var origin = _configuration["FrontendUrl"];
+        var pollUrl = EmailBodyBuilder.FrontendLink(_configuration["FrontendUrl"], $"/polls/start/{poll.Id}");
 
-        var emailBody = EmailBodyBuilder.GenerateEmailBody("PollNotification",
+        var emailBody = EmailBodyBuilder.GenerateEmailBody("PollNotification", pollUrl,
             templateModel: new Dictionary<string, string>
             {
                 { "{{name}}", user.FirstName },
                 { "{{pollTill}}", poll.Title },
                 { "{{endDate}}", poll.EndsAt.ToString() },
-                { "{{url}}", $"{origin}/polls/start/{poll.Id}" }
+                { "{{pollId}}", poll.Id.ToString() }
             }
         );
 

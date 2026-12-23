@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +29,7 @@
             box-sizing: border-box;
         }
 
-        body, table, td, a {
+        body, table, td{{#frontend}}, a{{/frontend}} {
             -webkit-text-size-adjust: 100%;
             -ms-text-size-adjust: 100%;
         }
@@ -44,6 +44,7 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        {{#frontend}}
         .btn-primary {
             transition: background-color 0.2s ease, transform 0.15s ease;
         }
@@ -56,6 +57,7 @@
             color: #4ade80 !important;
             text-decoration: underline !important;
         }
+        {{/frontend}}
 
         @media only screen and (max-width: 600px) {
             .email-wrapper {
@@ -75,12 +77,14 @@
                 font-size: 22px !important;
             }
 
+            {{#frontend}}
             .btn-primary {
                 display: block !important;
                 width: 100% !important;
                 text-align: center !important;
                 padding: 15px 20px !important;
             }
+            {{/frontend}}
         }
     </style>
 </head>
@@ -127,6 +131,7 @@
                                         </h1>
 
                                         <!-- Body Copy -->
+                                        {{#frontend}}
                                         <p style="margin: 0 0 32px 0; font-size: 16px; line-height: 1.6; color: #d4d4d8;">
                                             To confirm your email, please click the button below:
                                         </p>
@@ -150,12 +155,21 @@
                                             </tr>
                                         </table>
 
+                                        {{/frontend}}
+                                        {{#api}}
+                                        <p style="line-height: 1.6;">To confirm your email, send these fields in the JSON body of <code>POST /api/auth/confirm-email</code>.</p>
+                                        <p>UserId<br><code style="word-break: break-all; color: #4ade80;">{{userId}}</code></p>
+                                        <p>Code<br><code style="word-break: break-all; color: #4ade80;">{{code}}</code></p>
+                                        <p>Keep this code private.</p>
+                                        {{/api}}
+
                                         <!-- Sign-off -->
                                         <p style="margin: 0 0 32px 0; font-size: 15px; line-height: 1.6; color: #d4d4d8;">
                                             Thanks,<br>
                                             <strong style="color: #ffffff; font-weight: 600;">Survey Basket team</strong>
                                         </p>
 
+                                        {{#frontend}}
                                         <!-- Divider -->
                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
@@ -172,6 +186,7 @@
                                                 {{action_url}}
                                             </a>
                                         </p>
+                                        {{/frontend}}
 
                                     </td>
                                 </tr>

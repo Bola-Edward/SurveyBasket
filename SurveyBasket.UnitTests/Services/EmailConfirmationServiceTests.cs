@@ -59,7 +59,7 @@ public class EmailConfirmationServiceTests : IDisposable
             Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
         await _emailService.Received().SendAsync(
             "bola@example.com", "Survey Basket: Email Confirmation",
-            Arg.Is<string>(body => body.Contains("Bola") && body.Contains($"href=\"{expectedUrl}\"")),
+            Arg.Is<string>(body => body.Contains("Bola") && body.Contains($"href=\"{System.Net.WebUtility.HtmlEncode(expectedUrl)}\"")),
             Arg.Any<CancellationToken>());
     }
 

@@ -52,7 +52,14 @@ public class AuthService(UserManager<ApplicationUser> userManager,
                 ExpiresOn = refreshTokenExpiration
             });
 
-            await _userManager.UpdateAsync(user);
+            var updateResult = await _userManager.UpdateAsync(user);
+
+            if (!updateResult.Succeeded)
+            {
+                return Result<AuthResponse>.Failure(
+                    AuthErrors.RefreshTokenUpdateFailed);
+            }
+
             var response = new AuthResponse(user.Id, user.Email, user.FirstName, user.LastName, token, expiresIn, refreshToken, refreshTokenExpiration);
 
             // return the AuthResponse with the Informations
@@ -313,15 +320,15 @@ public class AuthService(UserManager<ApplicationUser> userManager,
 
     public async Task SendResetPasswordEmail(ApplicationUser user, string code)
     {
-        var origin = _configuration["FrontendUrl"];
+        var resetUrl = EmailBodyBuilder.FrontendLink(_configuration["FrontendUrl"], "/auth/forgetPassword",
+            new() { ["email"] = user.Email, ["code"] = code });
 
-        var emailBody = EmailBodyBuilder.GenerateEmailBody("ForgetPassword",
-            templateModel: new Dictionary<string, string>
+        var emailBody = EmailBodyBuilder.GenerateEmailBody("ForgetPassword", resetUrl,
+            new Dictionary<string, string>
             {
-            { "{{name}}", user.FirstName },
-            { "{{action_url}}", $"{origin}/auth/forgetPassword?email={user.Email}&code={code}" }
-            }
-        );
+                ["{{name}}"] = user.FirstName,
+                ["{{code}}"] = code
+            });
 
         await _emailService.SendAsync(user.Email!, "✅ Survey Basket: Change Password", emailBody);
     }

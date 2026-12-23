@@ -12,7 +12,7 @@ var app = builder.Build();
 await DatabaseSeeder.SeedAsync(app.Services, app.Configuration);
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("OpenApi:Enabled"))
 {
     app.MapOpenApi().WithDocumentPerVersion();
     app.MapScalarApiReference(options =>
@@ -57,10 +57,15 @@ app.UseRateLimiter();
 app.MapControllers();
 
 // All Health Checks
-app.MapHealthChecks("/health", new HealthCheckOptions
+var healthEndpoint = app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 });
+
+if (!app.Environment.IsDevelopment())
+{
+    healthEndpoint.RequireAuthorization(policy => policy.RequireRole(DefaultRoles.AdminRoleName));
+}
 
 // Liveness
 app.MapHealthChecks("/health/live", new HealthCheckOptions
@@ -69,10 +74,16 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
 });
 
 // Readiness
-app.MapHealthChecks("/health/ready", new HealthCheckOptions
+var readinessOptions = new HealthCheckOptions
 {
-    Predicate = check => check.Tags.Contains("ready"),
-    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+    Predicate = check => check.Tags.Contains("ready")
+};
+
+if (app.Environment.IsDevelopment())
+{
+    readinessOptions.ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse;
+}
+
+app.MapHealthChecks("/health/ready", readinessOptions);
 
 app.Run();
