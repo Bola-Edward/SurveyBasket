@@ -11,6 +11,7 @@ public class RoleRequestValidator : AbstractValidator<RoleRequest>
             .MaximumLength(256);
 
         RuleFor(x => x.Permissions)
+            .Cascade(CascadeMode.Stop)
             .NotNull()
             .NotEmpty()
             .Must(permissions => permissions.Distinct().Count() == permissions.Count())

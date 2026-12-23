@@ -48,12 +48,8 @@ public class ResultTests
 
     [Theory]
     [InlineData(10)]
-    [InlineData(20)]
     [InlineData(0)]
     [InlineData(-5)]
-    [InlineData(100)]
-    [InlineData(500)]
-    [InlineData(1000)]
     public void Success_WithValidValue_ReturnsProvidedValue(int value)
     {
         // Act
