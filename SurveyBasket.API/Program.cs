@@ -1,9 +1,24 @@
 
+using Microsoft.AspNetCore.DataProtection;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddServices(builder.Configuration);
+
+if (builder.Environment.IsProduction())
+{
+    var keysPath = Path.Combine(builder.Environment.ContentRootPath, "..", "private", "keys");
+    var keysDirectory = Directory.CreateDirectory(keysPath);
+
+    builder.Services.AddDataProtection()
+        .SetApplicationName("SurveyBasket.API")
+        .PersistKeysToFileSystem(keysDirectory);
+
+    const string logPathKey = "Serilog:WriteTo:RollingFile:Args:path";
+    if (builder.Configuration[logPathKey] is { Length: > 0 } logPath)
+        builder.Configuration[logPathKey] = Path.GetFullPath(logPath, builder.Environment.ContentRootPath);
+}
 
 builder.Host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
@@ -20,6 +35,9 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("OpenApi
         options.AddDocument("v1", "SurveyBasket API V1")
                .AddDocument("v2", "SurveyBasket API V2");
     });
+
+    app.MapGet("/", () => Results.Redirect("/scalar/"))
+        .ExcludeFromDescription();
 }
 
 var hangfireSettings = app.Services.GetRequiredService<IOptions<HangfireSettings>>().Value;
