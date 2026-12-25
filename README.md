@@ -1,8 +1,20 @@
 # SurveyBasket
 
+[![ASP.NET Core 10](https://img.shields.io/badge/ASP.NET_Core-10-512BD4)](SurveyBasket.API/SurveyBasket.API.csproj)
+[![EF Core 10](https://img.shields.io/badge/EF_Core-10-0078D4)](SurveyBasket.API/Persistence/ApplicationDbContext.cs)
+[![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927)](SurveyBasket.API/Persistence/Migrations/)
+[![Redis](https://img.shields.io/badge/Redis-A41E11)](SurveyBasket.API/DependencyInjection.cs)
+[![Hangfire](https://img.shields.io/badge/Hangfire-246B55)](SurveyBasket.API/Program.cs)
+
 SurveyBasket is an ASP.NET Core 10 API for creating surveys, collecting votes and reporting results. Administrators publish polls with a start and end date. Members answer each active question once per submission, and a database constraint limits each member to one vote per poll.
 
-[Explore the API in Scalar](https://surveybasket-app.runasp.net/scalar/) · [Run locally](#run-locally) · [Try a workflow](#try-a-workflow) · [Unit tests](#unit-tests) · [Deployment](#deployment)
+**[Explore the API in Scalar](https://surveybasket-app.runasp.net/scalar/)**
+
+### Table of contents
+
+- [Public API](#public-api) · [Features](#what-the-api-implements) · [Architecture and stack](#architecture-and-stack)
+- [Run locally](#run-locally) · [Try a workflow](#try-a-workflow) · [Unit tests](#unit-tests)
+- [Deployment](#deployment) · [Recorded verification and limitations](#recorded-verification-and-limitations)
 
 ## Public API
 
@@ -29,6 +41,35 @@ The root redirects to Scalar when API documentation is enabled. You can browse t
 The [solution](SurveyBasket.slnx) contains a **single-project ASP.NET Core modular monolith** and a separate [unit test project](SurveyBasket.UnitTests/). The [API project](SurveyBasket.API/SurveyBasket.API.csproj) contains the HTTP endpoints, application logic, entities and infrastructure.
 
 [Controllers](SurveyBasket.API/Controllers/) dispatch Polls, Questions and Votes through MediatR to [CQRS commands and queries](SurveyBasket.API/Features/). Authentication, user management, roles, results and notifications use [conventional services](SurveyBasket.API/Services/Implementations/). Both approaches use the same SQL Server application database through [ApplicationDbContext](SurveyBasket.API/Persistence/ApplicationDbContext.cs).
+
+```mermaid
+flowchart TB
+    subgraph api["SurveyBasket.API · Single-project modular monolith"]
+        controllers["ASP.NET Core controllers"]
+        controllers -->|MediatR| handlers["CQRS handlers<br/>Polls, Questions, Votes"]
+        controllers --> services["Services<br/>Auth, Accounts, Users, Roles, Results"]
+        handlers --> db["EF Core · ApplicationDbContext"]
+        services --> db
+        handlers -->|Polls and Questions| cache["HybridCache"]
+        handlers -->|Poll publication| client["Hangfire client APIs"]
+        services -->|Account emails| client
+        worker["Hangfire server"] -->|Executes| notify["Poll notifications"]
+        worker -->|Executes| confirm["Email confirmation"]
+        worker -->|Executes| reset["Password reset email<br/>User supplied in job arguments"]
+        notify -->|Polls| db
+        notify -->|Members| identity["Identity · UserManager"]
+        confirm -->|User by ID| identity
+        identity --> db
+        notify --> mail["EmailService · MailKit"]
+        confirm --> mail
+        reset --> mail
+    end
+    cache --> redis[("Redis")]
+    db --> appSql[("SQL Server<br/>Application database")]
+    client -->|Persists jobs| jobSql[("SQL Server<br/>Hangfire storage")]
+    worker -->|Fetches jobs| jobSql
+    mail --> smtp["SMTP server"]
+```
 
 | Area | Technologies |
 | --- | --- |
