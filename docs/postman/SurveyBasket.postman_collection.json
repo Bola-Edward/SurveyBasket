@@ -1,0 +1,2530 @@
+{
+  "info": {
+    "name": "SurveyBasket",
+    "description": "Manual reference for the SurveyBasket API. Read docs/API-Guide.md first. Select a private environment and use isolated Development data. Never run the entire collection. Production requires separate approval per operation. Requests marked Manual can change data, sessions or send email.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Polls",
+      "item": [
+        {
+          "name": "Read",
+          "item": [
+            {
+              "name": "List polls",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/v{{apiVersion}}/polls",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v{{apiVersion}}",
+                    "polls"
+                  ]
+                },
+                "description": "Admin + polls:read. Includes unpublished polls."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id title summary isPublished startsAt endsAt\".split(\" \");",
+                      "        const rows = data;",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            typeof row.isPublished === \"boolean\");",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "Get poll",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/v{{apiVersion}}/polls/{{pollId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v{{apiVersion}}",
+                    "polls",
+                    "{{pollId}}"
+                  ]
+                },
+                "description": "Admin + polls:read. Choose a poll in this environment."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id title summary isPublished startsAt endsAt\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            typeof row.isPublished === \"boolean\");",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "Current polls V1",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/v1/polls/current",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "polls",
+                    "current"
+                  ]
+                },
+                "description": "Member + polls:read-current. Check isPublished on a nonempty result."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    let rows;",
+                      "    pm.test(\"Response is a JSON array\", () => {",
+                      "        rows = pm.response.json();",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "    });",
+                      "    const comparison = \"V1 poll fields include Boolean isPublished\";",
+                      "    if (Array.isArray(rows) && rows.length === 0) {",
+                      "        pm.test.skip(comparison + \" (no current polls)\", () => {});",
+                      "    } else if (Array.isArray(rows)) {",
+                      "        pm.test(comparison, () => {",
+                      "            const fields = \"id title summary isPublished startsAt endsAt\".split(\" \");",
+                      "            const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "                typeof row.isPublished === \"boolean\");",
+                      "            pm.expect(Boolean(valid)).to.equal(true);",
+                      "        });",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "Current polls V2",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/v2/polls/current",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "polls",
+                    "current"
+                  ]
+                },
+                "description": "Member + polls:read-current. Check omission of isPublished on a nonempty result."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    let rows;",
+                      "    pm.test(\"Response is a JSON array\", () => {",
+                      "        rows = pm.response.json();",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "    });",
+                      "    const comparison = \"V2 poll fields omit isPublished\";",
+                      "    if (Array.isArray(rows) && rows.length === 0) {",
+                      "        pm.test.skip(comparison + \" (no current polls)\", () => {});",
+                      "    } else if (Array.isArray(rows)) {",
+                      "        pm.test(comparison, () => {",
+                      "            const fields = \"id title summary startsAt endsAt\".split(\" \");",
+                      "            const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "                !(\"isPublished\" in row));",
+                      "            pm.expect(Boolean(valid)).to.equal(true);",
+                      "        });",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Manual operations",
+          "item": [
+            {
+              "name": "[Manual] Create poll",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/v{{apiVersion}}/polls",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v{{apiVersion}}",
+                    "polls"
+                  ]
+                },
+                "description": "Admin + polls:create. Creates a persistent poll. Choose a unique title and valid UTC dates.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{title}}\",\n  \"summary\": \"{{summary}}\",\n  \"startsAt\": \"{{startsAt}}\",\n  \"endsAt\": \"{{endsAt}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id title summary isPublished startsAt endsAt\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            typeof row.isPublished === \"boolean\");",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Update poll",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/v{{apiVersion}}/polls/{{pollId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v{{apiVersion}}",
+                    "polls",
+                    "{{pollId}}"
+                  ]
+                },
+                "description": "Admin + polls:update. Replaces poll details and invalidates the question cache.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"{{title}}\",\n  \"summary\": \"{{summary}}\",\n  \"startsAt\": \"{{startsAt}}\",\n  \"endsAt\": \"{{endsAt}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Soft-delete poll",
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/v{{apiVersion}}/polls/{{pollId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v{{apiVersion}}",
+                    "polls",
+                    "{{pollId}}"
+                  ]
+                },
+                "description": "Admin + polls:delete. Hides the poll and invalidates the question cache. No restore request."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Toggle publication and possible email",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/v{{apiVersion}}/polls/{{pollId}}/toggle-publish",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v{{apiVersion}}",
+                    "polls",
+                    "{{pollId}}",
+                    "toggle-publish"
+                  ]
+                },
+                "description": "Admin + polls:update. Reverses state and clears the cache. Publishing can notify all Members immediately or through the daily job. Use controlled recipients only."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "[Manual] Sign in",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/auth",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "auth"
+              ]
+            },
+            "description": "Anonymous. Use a confirmed test account. Failed attempts may count toward lockout. Success stores the pair in the active environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Response structure\", () => {",
+                  "        const data = pm.response.json();",
+                  "        const fields = \"id email firstName lastName token expiresIn refreshToken refreshTokenExpiration\".split(\" \");",
+                  "        const rows = [data];",
+                  "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                  "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                  "            typeof row.token === \"string\" && row.token.length > 0 && typeof row.refreshToken === \"string\" && row.refreshToken.length > 0 && row.expiresIn > 0);",
+                  "        pm.expect(Boolean(valid)).to.equal(true);",
+                  "        pm.environment.set(\"token\", data.token);",
+                  "        pm.environment.set(\"refreshToken\", data.refreshToken);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "[Manual] Refresh session",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/auth/refresh",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Anonymous. Submit the current pair. Rotation replaces the stored pair and revokes the previous refresh token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token}}\",\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Response structure\", () => {",
+                  "        const data = pm.response.json();",
+                  "        const fields = \"id email firstName lastName token expiresIn refreshToken refreshTokenExpiration\".split(\" \");",
+                  "        const rows = [data];",
+                  "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                  "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                  "            typeof row.token === \"string\" && row.token.length > 0 && typeof row.refreshToken === \"string\" && row.refreshToken.length > 0 && row.expiresIn > 0 &&",
+                  "            row.refreshToken !== pm.environment.get(\"refreshToken\"));",
+                  "        pm.expect(Boolean(valid)).to.equal(true);",
+                  "        pm.environment.set(\"token\", data.token);",
+                  "        pm.environment.set(\"refreshToken\", data.refreshToken);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "[Manual] Revoke refresh token",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/auth/revoke-refresh-token",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "revoke-refresh-token"
+              ]
+            },
+            "description": "Anonymous. Requires a valid access token in the body. Clear local session values manually after success. The access JWT may remain usable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token}}\",\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "[Manual] Register and email",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/auth/register",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Anonymous. Creates a Member and queues confirmation. Use a controlled mailbox.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "[Manual] Confirm email",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/auth/confirm-email",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "confirm-email"
+              ]
+            },
+            "description": "Anonymous. Changes account state. Use the matching user ID and confirmation code privately.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{confirmationUserId}}\",\n  \"code\": \"{{confirmationCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "[Manual] Resend confirmation email",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/api/auth/resend-confirmation-email",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "resend-confirmation-email"
+              ]
+            },
+            "description": "Anonymous. Queues email for an eligible unconfirmed account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Questions",
+      "item": [
+        {
+          "name": "Read",
+          "item": [
+            {
+              "name": "Get question",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/questions/{{questionId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "questions",
+                    "{{questionId}}"
+                  ]
+                },
+                "description": "Admin or Member plus questions:read. The seeded Member lacks this permission."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id content isActive answers\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.answers) && row.answers.every(a => a && Number.isInteger(a.id) && typeof a.content === \"string\" && typeof a.isActive === \"boolean\"));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "List questions",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/questions?pageNumber={{pageNumber}}&pageSize={{pageSize}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "pageNumber",
+                      "value": "{{pageNumber}}"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "{{pageSize}}"
+                    },
+                    {
+                      "key": "searchValue",
+                      "value": "{{searchValue}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sortColumn",
+                      "value": "{{sortColumn}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sortDirection",
+                      "value": "{{sortDirection}}",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Admin or Member plus questions:read. Set pageNumber and pageSize. Enable optional filters only with supplied values."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id content isActive answers\".split(\" \");",
+                      "        const rows = data.pageItems;",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const { pageNumber, pageSize, totalPages, hasNextPage, hasPreviousPage } = data;",
+                      "        pm.expect(pageNumber).to.equal(Number(pm.environment.get(\"pageNumber\")));",
+                      "        pm.expect(pageSize).to.equal(Number(pm.environment.get(\"pageSize\")));",
+                      "        pm.expect(Number.isInteger(totalPages) && totalPages >= 0).to.equal(true);",
+                      "        pm.expect(pageNumber >= 1 && pageSize >= 1 && pageSize <= 100 && rows.length <= pageSize).to.equal(true);",
+                      "        pm.expect(hasPreviousPage).to.equal(pageNumber > 1);",
+                      "        pm.expect(hasNextPage).to.equal(pageNumber < totalPages);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.answers) && row.answers.every(a => a && Number.isInteger(a.id) && typeof a.content === \"string\" && typeof a.isActive === \"boolean\"));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Manual operations",
+          "item": [
+            {
+              "name": "[Manual] Create question",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/questions",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "questions"
+                  ]
+                },
+                "description": "Admin + questions:create. Adds answer choices and invalidates cached questions.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"{{content}}\",\n  \"answers\": {{answers}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id content isActive answers\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.answers) && row.answers.every(a => a && Number.isInteger(a.id) && typeof a.content === \"string\" && typeof a.isActive === \"boolean\"));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Toggle question status",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/questions/{{questionId}}/toggle-status",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "questions",
+                    "{{questionId}}",
+                    "toggle-status"
+                  ]
+                },
+                "description": "Admin + questions:update. Reverses availability and clears the cache."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Update question and answers",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/questions/{{questionId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "questions",
+                    "{{questionId}}"
+                  ]
+                },
+                "description": "Admin + questions:update. Reconciles active choices and clears the cache.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"{{content}}\",\n  \"answers\": {{answers}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Votes",
+      "item": [
+        {
+          "name": "Read",
+          "item": [
+            {
+              "name": "Start vote",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/votes",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "votes"
+                  ]
+                },
+                "description": "Member. Reads available questions and can populate the cache. No vote is submitted."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id content isActive answers\".split(\" \");",
+                      "        const rows = data;",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.answers) && row.answers.every(a => a && Number.isInteger(a.id) && typeof a.content === \"string\" && typeof a.isActive === \"boolean\"));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Manual operations",
+          "item": [
+            {
+              "name": "[Manual] Submit permanent vote",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/polls/{{pollId}}/votes",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "polls",
+                    "{{pollId}}",
+                    "votes"
+                  ]
+                },
+                "description": "Member. Manually select one answer for every active question. One vote per member per poll. No undo endpoint.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"voteAnswers\": {{voteAnswers}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Results & Analytics",
+      "item": [
+        {
+          "name": "Poll results",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/polls/{{pollId}}/results",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "polls",
+                "{{pollId}}",
+                "results"
+              ]
+            },
+            "description": "Admin. Aggregated votes and percentages for the selected poll."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Response structure\", () => {",
+                  "        const data = pm.response.json();",
+                  "        const fields = \"id title summary totalVotes questions\".split(\" \");",
+                  "        const rows = [data];",
+                  "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                  "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                  "            Array.isArray(row.questions));",
+                  "        pm.expect(Boolean(valid)).to.equal(true);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Overview",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/results/overview",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "results",
+                "overview"
+              ]
+            },
+            "description": "Admin. Overall counts and per-poll totals."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Response structure\", () => {",
+                  "        const data = pm.response.json();",
+                  "        const fields = \"totalPolls totalVotes totalQuestions polls\".split(\" \");",
+                  "        const rows = [data];",
+                  "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                  "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                  "            Array.isArray(row.polls));",
+                  "        pm.expect(Boolean(valid)).to.equal(true);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Votes per day",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/results/votes-per-day",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "results",
+                "votes-per-day"
+              ]
+            },
+            "description": "Admin. Votes grouped by submission date."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Response structure\", () => {",
+                  "        const data = pm.response.json();",
+                  "        const fields = \"date totalVotes\".split(\" \");",
+                  "        const rows = data;",
+                  "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                  "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)));",
+                  "        pm.expect(Boolean(valid)).to.equal(true);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Top polls",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/results/top-polls",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "api",
+                "results",
+                "top-polls"
+              ]
+            },
+            "description": "Admin. Up to five polls ordered by vote count."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Response structure\", () => {",
+                  "        const data = pm.response.json();",
+                  "        const fields = \"id title totalVotes\".split(\" \");",
+                  "        const rows = data;",
+                  "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                  "        pm.expect(rows.length <= 5).to.equal(true);",
+                  "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)));",
+                  "        pm.expect(Boolean(valid)).to.equal(true);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Read",
+          "item": [
+            {
+              "name": "My profile",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/me",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "me"
+                  ]
+                },
+                "description": "Authenticated. Treat profile data as private."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"email userName firstName lastName\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Manual operations",
+          "item": [
+            {
+              "name": "[Manual] Update my profile",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/me/info",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "me",
+                    "info"
+                  ]
+                },
+                "description": "Authenticated. Changes the signed-in user's first and last names.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Change my password",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/me/change-password",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "me",
+                    "change-password"
+                  ]
+                },
+                "description": "Authenticated. Changes access credentials. Existing refresh sessions are not all revoked.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"{{currentPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Request password reset email",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/auth/forget-password",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "forget-password"
+                  ]
+                },
+                "description": "Anonymous. May queue email. A successful response does not prove account existence or delivery.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Reset password",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/auth/reset-password",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "description": "Anonymous. Uses a private reset code and changes account access.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"code\": \"{{resetCode}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Read",
+          "item": [
+            {
+              "name": "List roles including disabled",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/roles?includeDisabled=true",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles"
+                  ],
+                  "query": [
+                    {
+                      "key": "includeDisabled",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "roles:read. Includes disabled roles but excludes default roles."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id name isDeleted\".split(\" \");",
+                      "        const rows = data;",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "List active roles",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/roles?includeDisabled=false",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles"
+                  ],
+                  "query": [
+                    {
+                      "key": "includeDisabled",
+                      "value": "false"
+                    }
+                  ]
+                },
+                "description": "roles:read. Excludes disabled and default roles."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id name isDeleted\".split(\" \");",
+                      "        const rows = data;",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            row.isDeleted === false);",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "Get role and permissions",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/roles/{{roleId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles",
+                    "{{roleId}}"
+                  ]
+                },
+                "description": "roles:read. Use the target role ID."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id name isDeleted permissions\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.permissions));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Manual operations",
+          "item": [
+            {
+              "name": "[Manual] Create role",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/roles",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles"
+                  ]
+                },
+                "description": "roles:create. Grants the specified permission claims to a new role.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"{{roleName}}\",\n  \"permissions\": {{permissions}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id name isDeleted permissions\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.permissions));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Update role and permissions",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/roles/{{roleId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles",
+                    "{{roleId}}"
+                  ]
+                },
+                "description": "roles:update. Changes role name and permission claims. Default roles cannot be updated here.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"{{roleName}}\",\n  \"permissions\": {{permissions}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Toggle role status",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/roles/{{roleId}}/toggle-status",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles",
+                    "{{roleId}}",
+                    "toggle-status"
+                  ]
+                },
+                "description": "roles:update. Reverses the role deletion flag. Check the target before sending."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Read",
+          "item": [
+            {
+              "name": "List users",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/users",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                },
+                "description": "users:read. Private user data. Never save live responses as examples."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id firstName lastName email isDisabled roles\".split(\" \");",
+                      "        const rows = data;",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.roles));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "Get user",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/users/{{userId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "users:read. Target user ID is independent of the signed-in account."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+                      "if (pm.response.code === 200) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id firstName lastName email isDisabled roles\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.roles));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Manual operations",
+          "item": [
+            {
+              "name": "[Manual] Create user and email",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/users",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                },
+                "description": "users:create. Creates a user, assigns roles and queues confirmation. An empty list defaults to Member.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"roles\": {{roles}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) {",
+                      "    pm.test(\"Response structure\", () => {",
+                      "        const data = pm.response.json();",
+                      "        const fields = \"id firstName lastName email isDisabled roles\".split(\" \");",
+                      "        const rows = [data];",
+                      "        pm.expect(Array.isArray(rows)).to.equal(true);",
+                      "        const valid = rows.every(row => row && typeof row === \"object\" && fields.every(k => Object.prototype.hasOwnProperty.call(row, k)) &&",
+                      "            Array.isArray(row.roles));",
+                      "        pm.expect(Boolean(valid)).to.equal(true);",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Replace user details and roles",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{host}}/api/users/{{userId}}",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "users:update. Empty or omitted roles remove assignments. Changing email resets confirmation and queues email. Check isDisabled.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\",\n  \"email\": \"{{email}}\",\n  \"roles\": {{roles}},\n  \"isDisabled\": {{isDisabled}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "[Manual] Toggle user status",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{host}}/api/users/{{userId}}/toggle-status",
+                  "host": [
+                    "{{host}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}",
+                    "toggle-status"
+                  ]
+                },
+                "description": "users:update. Reverses disabled state and can affect account access."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"No content\", () => pm.expect(pm.response.text().length).to.equal(0));"
+                    ]
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health & Monitoring",
+      "item": [
+        {
+          "name": "Detailed diagnostics",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/health",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Admin outside Development. Probes SQL, Redis, Hangfire and SMTP. Keep diagnostics private."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/health/live",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            },
+            "description": "Public. No dependency checks."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{host}}/health/ready",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            },
+            "description": "Public. Application database only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Check the selected environment before sending. No secondary requests.",
+          "const host = pm.environment.get('host') || '';",
+          "const url = pm.request.url.toString().split('?')[0] + (pm.request.url.query ? pm.request.url.query.all() : [])",
+          "    .filter(q => !q.disabled).map(q => q.value).join('&');",
+          "const body = pm.request.body && pm.request.body.raw || '';",
+          "const keys = Array.from((url + body).matchAll(/\\{\\{(\\w+)\\}\\}/g), m => m[1]);",
+          "if (pm.request.auth && pm.request.auth.type === 'bearer') keys.push('token');",
+          "const ready = keys.every(k => {",
+          "    const value = pm.environment.get(k);",
+          "    return value !== undefined && value !== null && String(value).trim() !== '' &&",
+          "        String(pm.variables.get(k)) === String(value);",
+          "});",
+          "const origin = /^https?:\\/\\/[a-z0-9.-]+(?::\\d+)?$/i.test(host) &&",
+          "    pm.variables.get('host') === host &&",
+          "    (/^https:\\/\\//i.test(host) || /^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(host));",
+          "let valid = keys.every(k => {",
+          "    const v = String(pm.environment.get(k));",
+          "    if (k === 'pollId' || k === 'questionId') return /^[1-9]\\d*$/.test(v);",
+          "    if (k === 'roleId' || k === 'userId') return /^[a-zA-Z0-9_-]+$/.test(v);",
+          "    if (k === 'apiVersion') return v === '1' || v === '2';",
+          "    return true;",
+          "});",
+          "if (body) {",
+          "    try {",
+          "        const data = JSON.parse(pm.variables.replaceIn(body));",
+          "        for (const k of ['answers', 'voteAnswers', 'permissions', 'roles']) {",
+          "            if (k in data && !Array.isArray(data[k])) valid = false;",
+          "        }",
+          "        if ('isDisabled' in data && typeof data.isDisabled !== 'boolean') valid = false;",
+          "    } catch {",
+          "        valid = false;",
+          "    }",
+          "}",
+          "if (!origin || !ready || !valid) {",
+          "    pm.execution.skipRequest();",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Business errors and MVC validation failures can have different error shapes.",
+          "if (pm.response.code >= 400 && /application\\/problem\\+json/i.test(pm.response.headers.get('Content-Type') || '')) {",
+          "    pm.test('ProblemDetails matches HTTP status', () => {",
+          "        const problem = pm.response.json();",
+          "        pm.expect(problem.status).to.equal(pm.response.code);",
+          "        if (Array.isArray(problem.errors)) {",
+          "            pm.expect(problem.errors.every(e => e && typeof e.code === 'string' && typeof e.description === 'string')).to.equal(true);",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ]
+}
